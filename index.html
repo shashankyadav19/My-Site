@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+<meta name="theme-color" content="#08060c"/>
+<title>ZAIKA — Restaurant OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,400&family=DM+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
+
+<!-- ═══════════════ SOCIAL & CONTACT CONFIG — EDIT HERE ═══════════════
+  Change these values to update all social links and contact info sitewide
+════════════════════════════════════════════════════════════════════ -->
+<script>
+const CONFIG = {
+  restaurant: {
+    name:    "ZAIKA",
+    tagline: "ज़ायका — The Taste",
+    address: "12, Spice Garden Lane, Koregaon Park, Pune – 411001",
+    phone1:  "+91 98765 43210",
+    phone2:  "+91 98765 43211",
+    email:   "hello@zaikarestaurant.in",
+    gst:     "27AADCZ1234F1Z5",
+    poweredBy: "Shashank"
+  },
+  social: {
+    instagram: "https://instagram.com/zaikarestaurant",   // ← change this
+    facebook:  "https://facebook.com/zaikarestaurant",    // ← change this
+    twitter:   "https://twitter.com/zaikarestaurant",     // ← change this
+    youtube:   "https://youtube.com/@zaikarestaurant",    // ← change this
+  },
+  maps: "https://maps.google.com/?q=Koregaon+Park+Pune",  // ← change this
+  website: "www.zaikarestaurant.in"
+};
+</script>
+
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#08060c;--surf:#0f0d16;--card:#161220;--card2:#1d1828;
+  --b1:#26203a;--b2:#352d4a;
+  --saffron:#ff9c00;--saffronL:#ffb733;--saffronD:rgba(255,156,0,.16);
+  --rose:#ff4060;--roseD:rgba(255,64,96,.14);
+  --teal:#00d4a8;--tealD:rgba(0,212,168,.11);
+  --gold:#f5c642;--goldD:rgba(245,198,66,.13);
+  --violet:#9d6fff;--violetD:rgba(157,111,255,.13);
+  --green:#22c55e;--greenD:rgba(34,197,94,.13);
+  --text:#f0e8ff;--muted:#7264a0;--dim:#2a2240;--cream:#ffeacc;
+  --serif:'Cormorant Garamond',serif;
+  --mono:'DM Mono',monospace;
+  --inst:'Instrument Serif',serif;
+  --r-xs:8px;--r-sm:12px;--r-md:18px;--r-lg:24px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+input,textarea,select,button{font-family:var(--mono)}
+::-webkit-scrollbar{width:2px}::-webkit-scrollbar-thumb{background:var(--dim)}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.6}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideLeft{from{transform:translateX(-110%)}to{transform:translateX(0)}}
+@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes popIn{0%{transform:scale(.84);opacity:0}65%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes glow{0%,100%{box-shadow:0 0 14px rgba(255,156,0,.3)}50%{box-shadow:0 0 36px rgba(255,156,0,.7)}}
+@keyframes celebrate{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-120px) scale(1.6)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes countBar{from{width:0}to{width:var(--target)}}
+@keyframes slideRight{from{transform:translateX(30px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes heartbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+
+.fu{animation:fadeUp .38s ease both}
+.fi{animation:fadeIn .28s ease both}
+.pi{animation:popIn .32s ease both}
+.su{animation:slideUp .3s ease both}
+.sr{animation:slideRight .32s ease both}
+.s1{animation-delay:.06s}.s2{animation-delay:.12s}.s3{animation-delay:.18s}
+.s4{animation-delay:.24s}.s5{animation-delay:.3s}.s6{animation-delay:.36s}
+.glow-cta{animation:glow 2.8s ease infinite}
+
+/* ── COMPONENTS ── */
+.page{display:none}.page.active{display:block}
+#app{max-width:480px;margin:0 auto;min-height:100vh;position:relative}
+.card{background:var(--card);border:1px solid var(--b1);border-radius:var(--r-md)}
+.card-glow{background:var(--card);border:1px solid var(--b2);border-radius:var(--r-md);position:relative;overflow:hidden}
+.card-glow::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,156,0,.04),transparent 60%);pointer-events:none}
+.tag{display:inline-flex;align-items:center;font-size:9px;border-radius:5px;padding:2px 8px;letter-spacing:.9px;text-transform:uppercase}
+.divider{height:1px;background:var(--b1)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:var(--r-sm);padding:12px 22px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;transition:all .17s;white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,var(--saffron),#b85800);color:#1a1000}
+.btn-primary:active{transform:scale(.97)}
+.btn-danger{background:rgba(255,64,96,.12);border:1px solid var(--rose);color:var(--rose)}
+.btn-ghost{background:transparent;border:1px solid var(--b2);color:var(--muted)}
+.btn-sm{padding:7px 13px;font-size:10px;border-radius:9px}
+.btn-full{width:100%}
+.field-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:5px}
+.field-input{width:100%;background:var(--surf);border:1px solid var(--b2);border-radius:10px;padding:11px 14px;color:var(--text);font-size:12px;outline:none;transition:border-color .18s}
+.field-input:focus{border-color:var(--saffron)}
+.sticky-top{position:sticky;top:0;z-index:90;backdrop-filter:blur(12px)}
+.nav-bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:rgba(15,13,22,.92);backdrop-filter:blur(16px);border-top:1px solid var(--b1);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{flex:1;padding:12px 0 10px;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:color .18s}
+
+/* ── SHIMMER SKELETON ── */
+.shimmer{background:linear-gradient(90deg,var(--card) 25%,var(--card2) 50%,var(--card) 75%);background-size:200% 100%;animation:shimmer 1.4s ease infinite}
+
+/* ── FLOATING EMOJI CELEBRATION ── */
+#celebrate-layer{position:fixed;inset:0;pointer-events:none;z-index:9999}
+.float-emoji{position:absolute;font-size:32px;animation:celebrate 1.8s ease forwards;pointer-events:none}
+
+/* ── GPAY-STYLE PAYMENT PANEL ── */
+.payment-pill{background:linear-gradient(135deg,var(--surf),var(--card));border:1px solid var(--b2);border-radius:16px;padding:16px 18px;margin-bottom:10px;position:relative;overflow:hidden}
+.payment-pill::after{content:'';position:absolute;top:0;right:0;width:80px;height:100%;background:linear-gradient(270deg,rgba(255,156,0,.06),transparent)}
+.stat-bar{height:6px;border-radius:3px;background:var(--dim);overflow:hidden;margin-top:8px}
+.stat-bar-fill{height:100%;border-radius:3px;animation:countBar .8s ease forwards}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══════════ FLOATING CELEBRATION ══════════ -->
+<div id="celebrate-layer"></div>
+
+<!-- ══════════════════════════ HOME ══════════════════════════ -->
+<div id="page-home" class="page active">
+  <!-- HERO -->
+  <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:50px 22px 60px;position:relative;overflow:hidden">
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 18% 22%,rgba(255,156,0,.13) 0,transparent 52%),radial-gradient(ellipse at 82% 72%,rgba(255,64,96,.1) 0,transparent 48%),radial-gradient(ellipse at 50% 5%,rgba(157,111,255,.09) 0,transparent 44%);pointer-events:none"></div>
+    <!-- mandala orbit -->
+    <div style="position:relative;width:168px;height:168px;margin-bottom:30px;flex-shrink:0">
+      <div style="position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(255,156,0,.28);animation:spin 22s linear infinite"></div>
+      <div style="position:absolute;inset:11px;border-radius:50%;border:1px dashed rgba(255,64,96,.18);animation:spin 15s linear infinite reverse"></div>
+      <div style="position:absolute;inset:22px;border-radius:50%;border:1px dashed rgba(157,111,255,.14);animation:spin 9s linear infinite"></div>
+      <div id="orbit-dishes" style="position:absolute;inset:0"></div>
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:50px;filter:drop-shadow(0 0 26px rgba(255,156,0,.55));animation:float 3.5s ease infinite">🍽️</div>
+    </div>
+    <!-- wordmark -->
+    <div class="fu" style="text-align:center;margin-bottom:10px">
+      <span style="font-size:9px;color:var(--saffron);letter-spacing:5px;text-transform:uppercase;display:block;margin-bottom:10px">✦ Authentic Indian Cuisine ✦</span>
+      <div style="font-family:var(--inst);font-size:76px;color:var(--saffron);letter-spacing:10px;line-height:.88;text-shadow:0 0 70px rgba(255,156,0,.5)">ZAIKA</div>
+      <div style="font-family:var(--serif);font-size:17px;color:var(--cream);letter-spacing:5px;opacity:.45;margin-top:5px">Restaurant</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 5px">
+        <div style="flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(255,156,0,.5))"></div>
+        <div style="font-family:var(--serif);font-size:20px;color:var(--gold)">ज़ायका</div>
+        <div style="flex:1;height:1px;background:linear-gradient(90deg,rgba(255,156,0,.5),transparent)"></div>
+      </div>
+      <span style="font-size:11px;color:var(--muted)">Where every bite tells a story</span>
+    </div>
+    <!-- live ticker -->
+    <div style="width:100%;background:rgba(255,156,0,.08);border:1px solid rgba(255,156,0,.2);border-radius:10px;padding:9px 0;margin:18px 0 26px;overflow:hidden">
+      <div style="display:flex;gap:80px;width:max-content;animation:ticker 22s linear infinite">
+        <span style="font-size:10px;color:var(--saffron);white-space:nowrap;padding:0 20px">🎉 Happy Hours 3–6 PM · 20% off drinks &nbsp;&nbsp;⭐ Chef's Special: Raan-e-Dum tonight &nbsp;&nbsp;🎊 Veg Thali Friday ₹199 &nbsp;&nbsp;💫 Free dessert on orders above ₹800 &nbsp;&nbsp;🔥 New: Saffron Kheer now available</span>
+        <span style="font-size:10px;color:var(--saffron);white-space:nowrap;padding:0 20px">🎉 Happy Hours 3–6 PM · 20% off drinks &nbsp;&nbsp;⭐ Chef's Special: Raan-e-Dum tonight &nbsp;&nbsp;🎊 Veg Thali Friday ₹199 &nbsp;&nbsp;💫 Free dessert on orders above ₹800 &nbsp;&nbsp;🔥 New: Saffron Kheer now available</span>
+      </div>
+    </div>
+    <!-- CTAs -->
+    <div class="fu s1" style="width:100%;display:flex;flex-direction:column;gap:13px">
+      <button class="glow-cta" onclick="goTo('table-code')" style="background:linear-gradient(130deg,#ff9c00,#b85800);border:none;border-radius:22px;padding:24px 26px;cursor:pointer;text-align:left;position:relative;overflow:hidden;box-shadow:0 14px 44px rgba(255,156,0,.35)">
+        <div style="position:absolute;right:-8px;top:-8px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.1)"></div>
+        <div style="position:absolute;right:20px;bottom:-4px;font-size:46px;opacity:.17">🍽️</div>
+        <div style="display:flex;align-items:center;gap:15px">
+          <div style="width:52px;height:52px;border-radius:15px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0">🍽️</div>
+          <div>
+            <div style="font-family:var(--inst);font-size:25px;color:#1a1000;letter-spacing:1px">Order Food</div>
+            <div style="font-size:10px;color:rgba(26,16,0,.6);margin-top:2px">Enter your table code & explore the menu</div>
+          </div>
+          <div style="margin-left:auto;font-size:24px;color:rgba(26,16,0,.38)">›</div>
+        </div>
+      </button>
+      <button onclick="goTo('staff-login')" style="background:var(--card);border:1px solid var(--b2);border-radius:22px;padding:19px 24px;cursor:pointer;text-align:left;position:relative;overflow:hidden">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div style="width:46px;height:46px;border-radius:13px;background:var(--surf);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;border:1px solid var(--b2)">🔐</div>
+          <div>
+            <div style="font-family:var(--inst);font-size:20px;color:var(--text)">Staff Login</div>
+            <div style="font-size:10px;color:var(--muted);margin-top:2px">Owner & kitchen dashboard</div>
+          </div>
+          <div style="margin-left:auto;font-size:20px;color:var(--dim)">›</div>
+        </div>
+      </button>
+    </div>
+    <div style="margin-top:30px;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:.28">
+      <span style="font-size:8px;color:var(--muted);letter-spacing:4px;text-transform:uppercase">scroll to explore</span>
+      <div style="width:1px;height:22px;background:linear-gradient(180deg,var(--saffron),transparent);animation:pulse 2s ease infinite"></div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <div style="padding:52px 22px;background:var(--surf);border-top:1px solid var(--b1)">
+    <div style="text-align:center;margin-bottom:30px">
+      <span style="font-size:9px;color:var(--saffron);letter-spacing:4px;text-transform:uppercase;display:block;margin-bottom:8px">Why Choose Us</span>
+      <div style="font-family:var(--inst);font-size:32px;color:var(--text)">The Zaika Promise</div>
+      <div style="width:36px;height:2px;background:linear-gradient(90deg,var(--saffron),var(--gold));border-radius:2px;margin:10px auto 0"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
+      <div class="card fu" style="padding:20px 15px;text-align:center"><div style="font-size:30px;margin-bottom:9px">⚡</div><div style="font-family:var(--serif);font-size:14px;color:var(--saffron);margin-bottom:5px">Instant Orders</div><div style="font-size:9px;color:var(--muted);line-height:1.7">Scan code, order in 10 seconds — no waiting</div></div>
+      <div class="card fu s1" style="padding:20px 15px;text-align:center"><div style="font-size:30px;margin-bottom:9px">👨‍🍳</div><div style="font-family:var(--serif);font-size:14px;color:var(--saffron);margin-bottom:5px">Live Kitchen</div><div style="font-size:9px;color:var(--muted);line-height:1.7">Watch your order status in real time</div></div>
+      <div class="card fu s2" style="padding:20px 15px;text-align:center"><div style="font-size:30px;margin-bottom:9px">🪙</div><div style="font-family:var(--serif);font-size:14px;color:var(--saffron);margin-bottom:5px">Loyalty Coins</div><div style="font-size:9px;color:var(--muted);line-height:1.7">Earn Zaika Coins on every single order</div></div>
+      <div class="card fu s3" style="padding:20px 15px;text-align:center"><div style="font-size:30px;margin-bottom:9px">⭐</div><div style="font-family:var(--serif);font-size:14px;color:var(--saffron);margin-bottom:5px">Daily Specials</div><div style="font-size:9px;color:var(--muted);line-height:1.7">Chef's handpicked dishes, fresh every day</div></div>
+      <div class="card fu s4" style="padding:20px 15px;text-align:center"><div style="font-size:30px;margin-bottom:9px">🎊</div><div style="font-family:var(--serif);font-size:14px;color:var(--saffron);margin-bottom:5px">Smart Combos</div><div style="font-size:9px;color:var(--muted);line-height:1.7">Suggested meal combos to save you more</div></div>
+      <div class="card fu s5" style="padding:20px 15px;text-align:center"><div style="font-size:30px;margin-bottom:9px">💬</div><div style="font-family:var(--serif);font-size:14px;color:var(--saffron);margin-bottom:5px">Rate & Review</div><div style="font-size:9px;color:var(--muted);line-height:1.7">Share your experience after every meal</div></div>
+    </div>
+  </div>
+
+  <!-- SIGNATURE DISHES -->
+  <div style="padding:52px 22px;background:var(--bg)">
+    <div style="text-align:center;margin-bottom:26px">
+      <span style="font-size:9px;color:var(--gold);letter-spacing:4px;text-transform:uppercase;display:block;margin-bottom:8px">On The Menu</span>
+      <div style="font-family:var(--inst);font-size:30px;color:var(--text)">Signature Dishes</div>
+    </div>
+    <div id="home-dishes"></div>
+    <div style="text-align:center;margin-top:16px">
+      <button onclick="goTo('table-code')" style="background:none;border:1px solid rgba(255,156,0,.4);border-radius:12px;padding:11px 28px;color:var(--saffron);font-size:11px;cursor:pointer;letter-spacing:1px;text-transform:uppercase">Order Now →</button>
+    </div>
+  </div>
+
+  <!-- HOURS -->
+  <div style="padding:52px 22px;background:var(--surf);border-top:1px solid var(--b1)">
+    <div style="text-align:center;margin-bottom:26px">
+      <span style="font-size:9px;color:var(--rose);letter-spacing:4px;text-transform:uppercase;display:block;margin-bottom:8px">Find Us</span>
+      <div style="font-family:var(--inst);font-size:28px;color:var(--text)">Hours & Contact</div>
+    </div>
+    <div class="card" style="padding:20px;margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--b1)"><span style="font-size:11px;color:var(--text)">Mon – Fri</span><span style="font-size:11px;color:var(--saffron)">12:00 PM – 11:00 PM</span></div>
+      <div style="display:flex;justify-content:space-between;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--b1)"><span style="font-size:11px;color:var(--text)">Saturday</span><span style="font-size:11px;color:var(--saffron)">11:00 AM – 11:30 PM</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="font-size:11px;color:var(--text)">Sunday</span><span style="font-size:11px;color:var(--saffron)">11:00 AM – 10:00 PM</span></div>
+      <div style="background:var(--saffronD);border:1px solid rgba(255,156,0,.28);border-radius:10px;padding:10px 14px;text-align:center;margin-top:14px"><span style="font-size:10px;color:var(--saffron)">🎉 Happy Hours 3–6 PM · 20% off all drinks!</span></div>
+    </div>
+    <!-- contact cards -->
+    <div id="contact-cards"></div>
+
+    <!-- MAP — change CONFIG.maps to update -->
+    <a id="map-link" href="#" target="_blank" style="display:flex;background:var(--card);border:1px solid var(--b1);border-radius:18px;height:120px;align-items:center;justify-content:center;margin-top:14px;text-decoration:none;position:relative;overflow:hidden">
+      <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,156,0,.06),rgba(255,64,96,.04))"></div>
+      <div style="text-align:center;position:relative">
+        <div style="font-size:32px;margin-bottom:6px">🗺️</div>
+        <div style="font-size:11px;color:var(--muted)">Koregaon Park, Pune</div>
+        <div style="font-size:10px;color:var(--saffron);margin-top:4px">Tap to open in Google Maps ↗</div>
+      </div>
+    </a>
+  </div>
+
+  <!-- FOOTER -->
+  <div style="padding:36px 22px 50px;background:#060409;border-top:1px solid var(--b1);text-align:center">
+    <div style="font-family:var(--inst);font-size:38px;color:var(--saffron);letter-spacing:7px;margin-bottom:4px">ZAIKA</div>
+    <div style="font-family:var(--serif);font-size:11px;color:var(--muted);letter-spacing:2px;margin-bottom:22px">ज़ायका — The Taste</div>
+    <!-- SOCIAL ICONS — hrefs come from CONFIG.social -->
+    <div style="display:flex;justify-content:center;gap:12px;margin-bottom:24px">
+      <a id="soc-instagram" href="#" target="_blank" style="width:48px;height:48px;border-radius:14px;background:rgba(225,48,108,.14);border:1px solid rgba(225,48,108,.28);display:flex;align-items:center;justify-content:center;font-size:22px;text-decoration:none;transition:transform .18s" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">📸</a>
+      <a id="soc-facebook" href="#" target="_blank" style="width:48px;height:48px;border-radius:14px;background:rgba(24,119,242,.13);border:1px solid rgba(24,119,242,.27);display:flex;align-items:center;justify-content:center;font-size:22px;text-decoration:none;transition:transform .18s" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">👍</a>
+      <a id="soc-twitter" href="#" target="_blank" style="width:48px;height:48px;border-radius:14px;background:rgba(29,161,242,.13);border:1px solid rgba(29,161,242,.27);display:flex;align-items:center;justify-content:center;font-size:22px;text-decoration:none;transition:transform .18s" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">🐦</a>
+      <a id="soc-youtube" href="#" target="_blank" style="width:48px;height:48px;border-radius:14px;background:rgba(255,0,0,.1);border:1px solid rgba(255,0,0,.22);display:flex;align-items:center;justify-content:center;font-size:22px;text-decoration:none;transition:transform .18s" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">▶️</a>
+    </div>
+    <div style="height:1px;background:linear-gradient(90deg,transparent,rgba(255,156,0,.4),transparent);margin-bottom:20px"></div>
+    <div style="font-size:10px;color:var(--dim);margin-bottom:5px" id="footer-copy"></div>
+    <div style="font-size:10px;color:var(--dim);margin-bottom:20px" id="footer-addr"></div>
+    <div style="display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid rgba(255,156,0,.3);border-radius:10px;padding:10px 18px">
+      <span style="font-size:14px">⚡</span>
+      <span style="font-size:11px;color:var(--muted)">Powered by </span>
+      <span style="font-size:11px;color:var(--saffron);font-weight:700" id="footer-power"></span>
+    </div>
+    <div style="font-size:9px;color:var(--dim);margin-top:10px">Restaurant OS v3.0 · Browser-Based · URL Routing</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ TABLE CODE ══════════════════════════ -->
+<div id="page-table-code" class="page">
+  <div style="min-height:100vh;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;position:relative">
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(255,156,0,.08),transparent 60%)"></div>
+    <button onclick="goTo('home')" class="btn btn-ghost btn-sm" style="position:absolute;top:20px;left:20px">← Back</button>
+    <div class="fu" style="width:100%;max-width:340px;text-align:center;position:relative">
+      <div style="font-size:58px;margin-bottom:18px;animation:float 3.5s ease infinite;filter:drop-shadow(0 0 20px rgba(255,156,0,.4))">🪄</div>
+      <div style="font-family:var(--inst);font-size:34px;color:var(--text);margin-bottom:6px">Enter Table Code</div>
+      <div style="font-size:10px;color:var(--muted);margin-bottom:36px;line-height:1.6">Your unique code is printed on the card at your table</div>
+      <div class="card" style="padding:28px;border-color:var(--b2)">
+        <input id="table-code-input" maxlength="8" placeholder="e.g. CHAI01" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')verifyCode()"
+          style="width:100%;background:var(--surf);border:2px solid var(--b2);border-radius:14px;padding:16px;color:var(--saffron);font-size:26px;outline:none;text-transform:uppercase;letter-spacing:6px;text-align:center;margin-bottom:16px;transition:border-color .2s"/>
+        <div id="code-error" style="font-size:10px;color:var(--rose);margin-bottom:12px;display:none;line-height:1.5"></div>
+        <button onclick="verifyCode()" class="btn btn-primary btn-full" style="border-radius:12px;padding:15px;font-size:13px">🚀 Enter Restaurant</button>
+      </div>
+      <div style="font-size:9px;color:var(--dim);margin-top:16px;line-height:1.9">Demo codes: <span style="color:var(--saffron)">CHAI01</span> · <span style="color:var(--saffron)">BIRR05</span> · <span style="color:var(--saffron)">DOSA02</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ CUSTOMER ══════════════════════════ -->
+<div id="page-customer" class="page">
+  <div class="sticky-top" style="background:rgba(15,13,22,.92);border-bottom:1px solid var(--b1);padding:12px 15px;display:flex;align-items:center;justify-content:space-between">
+    <div>
+      <div style="font-family:var(--inst);font-size:22px;color:var(--saffron);letter-spacing:3px">ZAIKA</div>
+      <div style="display:flex;align-items:center;gap:5px;margin-top:2px">
+        <div style="width:6px;height:6px;border-radius:50%;background:var(--teal);animation:pulse 2s ease infinite"></div>
+        <span id="cust-table-label" style="font-size:9px;color:var(--teal);letter-spacing:2px"></span>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button onclick="openRating()" style="background:var(--card);border:1px solid var(--b2);border-radius:9px;padding:7px 11px;color:var(--gold);font-size:11px;cursor:pointer">⭐ Rate</button>
+      <button onclick="goTo('home')" style="background:var(--card);border:1px solid var(--b1);border-radius:9px;padding:7px 11px;color:var(--muted);font-size:11px;cursor:pointer">Exit</button>
+    </div>
+  </div>
+  <div id="cust-ticker-wrap" style="background:rgba(255,156,0,.08);border-bottom:1px solid rgba(255,156,0,.18);padding:8px 14px;overflow:hidden;display:none">
+    <div id="cust-ticker" style="font-size:10px;color:var(--saffron)"></div>
+  </div>
+  <div id="order-toast" style="display:none;margin:14px 14px 0"></div>
+  <div id="loyalty-strip" style="margin:10px 14px 0;background:linear-gradient(135deg,rgba(157,111,255,.1),rgba(255,156,0,.07));border:1px solid rgba(157,111,255,.22);border-radius:14px;padding:11px 15px;display:flex;align-items:center;gap:12px">
+    <div style="font-size:22px">🪙</div>
+    <div style="flex:1">
+      <div style="font-size:9px;color:var(--violet);text-transform:uppercase;letter-spacing:1px">Zaika Coins</div>
+      <div id="coin-count" style="font-family:var(--serif);font-size:22px;color:var(--gold)">0 coins</div>
+    </div>
+    <div style="font-size:9px;color:var(--muted);text-align:right;line-height:1.6">+10 per<br>₹100 spent</div>
+  </div>
+  <div id="combo-banner" style="display:none;margin:10px 14px 0;background:linear-gradient(135deg,rgba(245,198,66,.08),rgba(255,156,0,.06));border:1px solid rgba(245,198,66,.28);border-radius:14px;padding:12px 15px">
+    <div style="font-size:10px;color:var(--gold);font-weight:700;margin-bottom:3px">🎊 Combo Tip</div>
+    <div id="combo-text" style="font-size:11px;color:var(--cream)"></div>
+  </div>
+  <div id="cust-content" style="overflow-y:auto;padding-bottom:86px"></div>
+  <nav class="nav-bottom">
+    <button class="nav-btn" id="nav-specials" onclick="custTab('specials')" style="color:var(--saffron)"><span style="font-size:20px">⭐</span><span style="font-size:8px;letter-spacing:1px;text-transform:uppercase;color:inherit">Specials</span></button>
+    <button class="nav-btn" id="nav-menu" onclick="custTab('menu')" style="color:var(--muted)"><span style="font-size:20px">📜</span><span style="font-size:8px;letter-spacing:1px;text-transform:uppercase;color:inherit">Menu</span></button>
+    <button class="nav-btn" id="nav-cart" onclick="custTab('cart')" style="color:var(--muted);position:relative">
+      <span style="font-size:20px">🛒</span><span style="font-size:8px;letter-spacing:1px;text-transform:uppercase;color:inherit">Cart</span>
+      <span id="cart-badge" style="display:none;position:absolute;top:8px;right:calc(50% - 20px);background:var(--rose);color:#fff;border-radius:50%;width:17px;height:17px;font-size:10px;align-items:center;justify-content:center;font-weight:700"></span>
+    </button>
+  </nav>
+</div>
+
+<!-- ══════════════════════════ STAFF LOGIN ══════════════════════════ -->
+<div id="page-staff-login" class="page">
+  <div style="min-height:100vh;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;position:relative">
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(157,111,255,.08),transparent 55%)"></div>
+    <div style="text-align:center;margin-bottom:40px;position:relative">
+      <div style="font-family:var(--inst);font-size:44px;color:var(--saffron);letter-spacing:6px">ZAIKA</div>
+      <div style="font-size:9px;color:var(--muted);letter-spacing:4px;text-transform:uppercase;margin-top:4px">Staff Access</div>
+    </div>
+    <div id="login-profiles" class="fu" style="width:100%;max-width:340px"></div>
+    <div id="login-pin-screen" style="display:none;width:100%;max-width:290px;text-align:center" class="pi">
+      <div id="login-avatar" style="font-size:42px;margin-bottom:10px;animation:heartbeat 1.5s ease infinite"></div>
+      <div id="login-name" style="font-family:var(--serif);font-size:20px;color:var(--text);margin-bottom:3px"></div>
+      <div id="login-role" style="font-size:9px;text-transform:uppercase;letter-spacing:2px;margin-bottom:28px"></div>
+      <div style="position:relative;margin-bottom:14px">
+        <input id="login-pass" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')tryLogin()"
+          style="width:100%;background:var(--surf);border:1px solid var(--b2);border-radius:12px;padding:13px 48px 13px 16px;color:var(--text);font-size:14px;outline:none;text-align:center;letter-spacing:3px;transition:border-color .18s"/>
+        <button onclick="togglePassVis()" id="pass-eye" style="position:absolute;right:13px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:17px;padding:4px">👁</button>
+      </div>
+      <div id="login-error" style="font-size:10px;color:var(--rose);margin-bottom:12px;display:none;padding:8px 12px;background:var(--roseD);border-radius:8px;border:1px solid rgba(255,64,96,.25)"></div>
+      <button onclick="tryLogin()" class="btn btn-primary btn-full" style="border-radius:12px">Login →</button>
+      <button onclick="backToProfiles()" style="margin-top:14px;background:none;border:none;color:var(--muted);font-size:10px;cursor:pointer;text-decoration:underline">← Back</button>
+    </div>
+    <button onclick="goTo('home')" style="margin-top:28px;background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;text-decoration:underline;position:relative">← Back to home</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════ OWNER ══════════════════════════ -->
+<div id="page-owner" class="page">
+  <div class="sticky-top" style="background:rgba(15,13,22,.92);border-bottom:1px solid var(--b1);padding:11px 14px;display:flex;align-items:center;gap:12px">
+    <button onclick="toggleDrawer()" style="background:var(--card);border:1px solid var(--b2);border-radius:10px;width:40px;height:40px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;flex-shrink:0">
+      <div style="width:15px;height:2px;background:var(--text);border-radius:2px"></div>
+      <div style="width:15px;height:2px;background:var(--text);border-radius:2px"></div>
+      <div style="width:15px;height:2px;background:var(--text);border-radius:2px"></div>
+    </button>
+    <div style="flex:1">
+      <div id="owner-tab-title" style="font-family:var(--serif);font-size:17px;color:var(--text)">📊 Overview</div>
+      <div id="owner-clock" style="font-size:8px;color:var(--muted);letter-spacing:2px"></div>
+    </div>
+    <div id="active-badge" style="display:none;background:var(--roseD);border:1px solid rgba(255,64,96,.3);border-radius:8px;padding:5px 10px"><span id="active-count" style="font-size:10px;color:var(--rose);font-weight:700"></span></div>
+    <div id="owner-avatar" style="font-size:22px"></div>
+  </div>
+  <div id="owner-content" style="padding:18px 14px;max-width:700px;margin:0 auto"></div>
+  <!-- Drawer -->
+  <div id="drawer-overlay" onclick="toggleDrawer()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:200"></div>
+  <div id="drawer" style="display:none;position:fixed;top:0;left:0;width:276px;height:100vh;background:#090710;border-right:1px solid var(--b2);z-index:210;flex-direction:column;overflow-y:auto">
+    <div style="padding:20px 18px 15px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between">
+      <div><div style="font-family:var(--inst);font-size:20px;color:var(--saffron);letter-spacing:3px">ZAIKA</div><div style="font-size:8px;color:var(--muted);letter-spacing:3px;text-transform:uppercase">Owner Portal</div></div>
+      <button onclick="toggleDrawer()" style="background:var(--card);border:1px solid var(--b1);border-radius:8px;width:30px;height:30px;color:var(--muted);cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center">×</button>
+    </div>
+    <div id="drawer-nav" style="flex:1;padding:10px 8px"></div>
+    <div style="padding:12px 8px;border-top:1px solid var(--b1)">
+      <div id="drawer-user" style="display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:0 6px"></div>
+      <button onclick="logout()" class="btn btn-danger btn-full btn-sm">Logout</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ STAFF ══════════════════════════ -->
+<div id="page-staff" class="page">
+  <div class="sticky-top" style="background:rgba(15,13,22,.92);border-bottom:1px solid var(--b1);padding:12px 14px;display:flex;align-items:center;gap:12px">
+    <div style="flex:1">
+      <div style="font-family:var(--inst);font-size:19px;color:var(--saffron)">ZAIKA <span style="font-family:var(--mono);font-size:12px;color:var(--muted)">Kitchen</span></div>
+      <div id="staff-info" style="font-size:8px;color:var(--muted);letter-spacing:2px"></div>
+    </div>
+    <div id="staff-active-badge" style="display:none;background:var(--roseD);border:1px solid rgba(255,64,96,.3);border-radius:8px;padding:5px 10px"><span id="staff-active-count" style="font-size:10px;color:var(--rose);font-weight:700"></span></div>
+    <div id="staff-avatar" style="font-size:22px"></div>
+    <button onclick="logout()" class="btn btn-danger btn-sm">Out</button>
+  </div>
+  <div id="staff-content" style="padding:18px 14px"></div>
+</div>
+
+<!-- ══════════════════════════ MODALS ══════════════════════════ -->
+<div id="rating-modal" style="display:none;position:fixed;inset:0;z-index:400">
+  <div class="fi" onclick="closeRating()" style="position:absolute;inset:0;background:rgba(0,0,0,.86)"></div>
+  <div class="su" style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--surf);border-radius:22px 22px 0 0;border:1px solid var(--b2);padding:24px 20px 38px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <div style="font-family:var(--serif);font-size:22px;color:var(--text)">Rate Your Experience</div>
+      <button onclick="closeRating()" style="background:var(--card);border:1px solid var(--b1);border-radius:8px;width:32px;height:32px;color:var(--muted);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center">×</button>
+    </div>
+    <div id="rating-body"></div>
+  </div>
+</div>
+<div id="sheet-modal" style="display:none;position:fixed;inset:0;z-index:400">
+  <div class="fi" onclick="closeSheet()" style="position:absolute;inset:0;background:rgba(0,0,0,.88)"></div>
+  <div class="su" id="sheet-inner" style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--surf);border-radius:22px 22px 0 0;border:1px solid var(--b2);padding:24px 20px 38px;max-height:92vh;overflow-y:auto">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <div id="sheet-title" style="font-family:var(--serif);font-size:22px;color:var(--text)"></div>
+      <button onclick="closeSheet()" style="background:var(--card);border:1px solid var(--b1);border-radius:8px;width:32px;height:32px;color:var(--muted);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center">×</button>
+    </div>
+    <div id="sheet-body"></div>
+  </div>
+</div>
+
+</div><!-- #app -->
+<script>
+/* ══════════════════════════ CONFIG APPLY ══════════════════════════ */
+function applyConfig(){
+  // Social links
+  const s=CONFIG.social;
+  const si=document.getElementById('soc-instagram'); if(si)si.href=s.instagram;
+  const sf=document.getElementById('soc-facebook');  if(sf)sf.href=s.facebook;
+  const st=document.getElementById('soc-twitter');   if(st)st.href=s.twitter;
+  const sy=document.getElementById('soc-youtube');   if(sy)sy.href=s.youtube;
+  // Map
+  const ml=document.getElementById('map-link'); if(ml)ml.href=CONFIG.maps;
+  // Footer
+  const fc=document.getElementById('footer-copy'); if(fc)fc.textContent=`© 2025 ${CONFIG.restaurant.name}. All rights reserved.`;
+  const fa=document.getElementById('footer-addr'); if(fa)fa.textContent=CONFIG.restaurant.address;
+  const fp=document.getElementById('footer-power'); if(fp)fp.textContent=CONFIG.restaurant.poweredBy;
+}
+
+/* ══════════════════════════ STATE ══════════════════════════ */
+const S = {
+  screen:'home', tableNo:null, user:null, cart:[], coins:0,
+  custTab:'specials', ownerTab:'overview',
+  orders:[], ratings:[], _menuCat:null, _menuSearch:'', _orderFilter:'active',
+  editSheetMode:null, editSheetId:null,
+  oid:500, mid2:50,
+  announcements:[
+    {id:'a1',text:'🎉 Happy Hours 3–6 PM · 20% off all drinks!',active:true},
+    {id:'a2',text:'🎊 Veg Thali Friday · Full meal at ₹199!',active:true},
+    {id:'a3',text:'💫 Free dessert on orders above ₹800!',active:true},
+  ],
+  menu:[
+    {id:1, name:'Butter Chicken', desc:'Creamy tomato gravy, tender chicken, fresh cream',  price:320,emoji:'🍛',cat:'Mains',   avail:true,veg:false,spicy:1,popular:true},
+    {id:2, name:'Paneer Tikka',   desc:'Chargrilled cottage cheese, mint chutney',           price:260,emoji:'🧀',cat:'Starters',avail:true,veg:true, spicy:1,popular:true},
+    {id:3, name:'Dal Makhani',    desc:'Black lentils slow-cooked overnight, butter',       price:220,emoji:'🫕',cat:'Mains',   avail:true,veg:true, spicy:0,popular:false},
+    {id:4, name:'Chicken Biryani',desc:'Dum-cooked basmati, whole spices, raita',          price:350,emoji:'🍚',cat:'Mains',   avail:true,veg:false,spicy:2,popular:true},
+    {id:5, name:'Masala Dosa',    desc:'Crispy rice crepe, spiced potato, coconut chutney',price:180,emoji:'🥞',cat:'Starters',avail:true,veg:true, spicy:1,popular:false},
+    {id:6, name:'Samosa (2 pcs)', desc:'Flaky pastry, spiced peas & potato',               price:80, emoji:'🫓',cat:'Starters',avail:true,veg:true, spicy:1,popular:false},
+    {id:7, name:'Garlic Naan',    desc:'Tandoor-baked, garlic butter, coriander',          price:60, emoji:'🫓',cat:'Breads',  avail:true,veg:true, spicy:0,popular:false},
+    {id:8, name:'Butter Roti',    desc:'Whole wheat, fresh butter',                        price:40, emoji:'🫓',cat:'Breads',  avail:true,veg:true, spicy:0,popular:false},
+    {id:9, name:'Gulab Jamun',    desc:'Rose syrup, cardamom, warm',                       price:120,emoji:'🍮',cat:'Desserts',avail:true,veg:true, spicy:0,popular:true},
+    {id:10,name:'Mango Lassi',    desc:'Alphonso mango, fresh curd, chilled',              price:120,emoji:'🥭',cat:'Drinks',  avail:true,veg:true, spicy:0,popular:true},
+    {id:11,name:'Masala Chai',    desc:'Ginger, cardamom, full-fat milk',                  price:60, emoji:'🍵',cat:'Drinks',  avail:true,veg:true, spicy:0,popular:false},
+    {id:12,name:'Fresh Lime Soda',desc:'Lime, salt or sweet, chilled soda',                price:80, emoji:'🍋',cat:'Drinks',  avail:true,veg:true, spicy:0,popular:false},
+  ],
+  specials:[
+    {id:'sp1',name:'Raan-e-Dum',   desc:'Slow-roasted whole leg of lamb, 6-hour marinade',price:980,emoji:'🥩',avail:true},
+    {id:'sp2',name:'Saffron Kheer',desc:'Basmati pudding, Kashmiri saffron, pistachios',  price:180,emoji:'🍚',avail:true},
+  ],
+  accounts:[
+    {id:'owner1',name:'Rajan Mehta', role:'owner',subrole:'Owner', password:'1234',avatar:'👑', phone:'9876543210',joined:'Jan 2024',active:true},
+    {id:'s1',    name:'Priya Sharma',role:'staff',subrole:'Chef',  password:'5678',avatar:'👩‍🍳',phone:'9876500001',joined:'Feb 2024',active:true},
+    {id:'s2',    name:'Arjun Patel', role:'staff',subrole:'Waiter',password:'9999',avatar:'🧑‍🍳',phone:'9876500002',joined:'Mar 2024',active:true},
+  ],
+  tableCodes:{1:'CHAI01',2:'DOSA02',3:'ROTI03',4:'RICE04',5:'BIRR05',6:'NAAN06',7:'IDLY07',8:'DAAL08',9:'SAAG09',10:'RAITA10',11:'PANR11',12:'LASSI12'},
+  combos:[
+    {name:'Thali Combo',  items:[1,7,10],savings:40,desc:'Butter Chicken + Garlic Naan + Mango Lassi → Save ₹40'},
+    {name:'Biryani Set',  items:[4,9],   savings:30,desc:'Biryani + Gulab Jamun → Save ₹30'},
+    {name:'Starter Pack', items:[2,6,11],savings:25,desc:'Paneer Tikka + Samosa + Chai → Save ₹25'},
+  ],
+  // Simulated 30-day payment history for charts
+  payHistory: generatePayHistory(),
+};
+
+function generatePayHistory(){
+  const h=[]; const now=Date.now();
+  for(let i=29;i>=0;i--){
+    const d=new Date(now - i*86400000);
+    h.push({date:d.toLocaleDateString('en-IN',{day:'2-digit',month:'short'}),rev:Math.floor(Math.random()*8000+2000),orders:Math.floor(Math.random()*30+10)});
+  }
+  return h;
+}
+
+/* ══════════════════════════ URL ROUTING ══════════════════════════ */
+function goTo(sc){try{history.pushState({},'',(sc==='home'?'#home':'#'+sc));}catch(e){}routeTo(sc);}
+window.addEventListener('popstate',()=>routeTo((location.hash||'#home').replace('#','')));
+function routeTo(sc){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const p=document.getElementById('page-'+sc);
+  if(p){p.classList.add('active');S.screen=sc;}
+  else{document.getElementById('page-home').classList.add('active');S.screen='home';}
+  onEnter(sc);
+}
+function onEnter(sc){
+  if(sc==='home'){renderHome();}
+  if(sc==='table-code'){const i=document.getElementById('table-code-input');if(i){i.value='';document.getElementById('code-error').style.display='none';}}
+  if(sc==='customer')renderCustomer();
+  if(sc==='staff-login')renderLoginProfiles();
+  if(sc==='owner'){renderOwnerTab(S.ownerTab);startClock();}
+  if(sc==='staff')renderStaff();
+}
+
+/* ══════════════════════════ HOME ══════════════════════════ */
+let orbitTick=0;
+const dishes=['🍛','🥘','🍜','🥗','🍚','🧆','🥩','🍮','🫕','🥞'];
+setInterval(()=>{orbitTick++;renderOrbit();},2600);
+function renderOrbit(){
+  const el=document.getElementById('orbit-dishes'); if(!el)return;
+  el.innerHTML=dishes.map((d,i)=>{
+    const a=(i/dishes.length)*360+orbitTick*2.4,r=(a*Math.PI)/180;
+    return `<div style="position:absolute;top:50%;left:50%;transform:translate(calc(-50% + ${Math.cos(r)*68}px),calc(-50% + ${Math.sin(r)*68}px));font-size:17px;transition:transform 2s ease;filter:drop-shadow(0 0 4px rgba(255,156,0,.3))">${d}</div>`;
+  }).join('');
+}
+renderOrbit();
+
+function renderHome(){
+  const di=[
+    {e:'🍛',n:'Butter Chicken',d:'Velvet tomato gravy, fresh cream',p:320,b:'Bestseller'},
+    {e:'🍚',n:'Dum Biryani',d:'Aged basmati, slow-cooked whole spices',p:350,b:"Chef's Pick"},
+    {e:'🧀',n:'Paneer Tikka',d:'Tandoor chargrilled, mint chutney',p:260,b:'Veg Fav'},
+    {e:'🍮',n:'Gulab Jamun',d:'Rose syrup, cardamom, served warm',p:120,b:'Must Try'},
+  ];
+  const hd=document.getElementById('home-dishes');
+  if(hd)hd.innerHTML=di.map(d=>`
+    <div class="card" style="padding:14px;display:flex;gap:14px;align-items:center;margin-bottom:10px;border-color:var(--b2)">
+      <div style="font-size:34px;width:58px;height:58px;border-radius:14px;background:var(--surf);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--b1)">${d.e}</div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+          <div style="font-family:var(--serif);font-size:15px;color:var(--text)">${d.n}</div>
+          <span class="tag" style="background:var(--saffronD);color:var(--saffron)">${d.b}</span>
+        </div>
+        <div style="font-size:10px;color:var(--muted)">${d.d}</div>
+      </div>
+      <div style="font-family:var(--serif);font-size:16px;color:var(--saffron);flex-shrink:0">₹${d.p}</div>
+    </div>`).join('');
+  const cc=document.getElementById('contact-cards');
+  if(cc)cc.innerHTML=[
+    {i:'📍',l:'Address',v:CONFIG.restaurant.address.split(',').slice(0,2).join(',')+'<br>'+CONFIG.restaurant.address.split(',').slice(2).join(','),c:'var(--rose)'},
+    {i:'📞',l:'Phone',v:`${CONFIG.restaurant.phone1}<br>${CONFIG.restaurant.phone2}`,c:'var(--teal)'},
+    {i:'📧',l:'Email',v:CONFIG.restaurant.email,c:'var(--saffron)'},
+    {i:'🌐',l:'Website',v:CONFIG.website,c:'var(--gold)'},
+  ].map(c=>`
+    <div class="card" style="padding:15px 17px;display:flex;gap:14px;align-items:flex-start;margin-bottom:10px">
+      <div style="width:42px;height:42px;border-radius:12px;background:${c.c}1a;border:1px solid ${c.c}30;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${c.i}</div>
+      <div><div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:5px">${c.l}</div><div style="font-size:12px;color:var(--text);line-height:1.8">${c.v}</div></div>
+    </div>`).join('');
+  applyConfig();
+}
+
+/* ══════════════════════════ TABLE CODE ══════════════════════════ */
+function verifyCode(){
+  const code=(document.getElementById('table-code-input')||{}).value?.trim().toUpperCase();
+  const entry=Object.entries(S.tableCodes).find(([,v])=>v.toUpperCase()===code);
+  if(entry){S.tableNo=Number(entry[0]);S.cart=[];S.coins=0;goTo('customer');}
+  else{
+    const e=document.getElementById('code-error');
+    e.textContent='Invalid code. Ask your server for the table card.';e.style.display='block';
+    const inp=document.getElementById('table-code-input');
+    inp.style.borderColor='var(--rose)';setTimeout(()=>inp.style.borderColor='var(--b2)',900);
+  }
+}
+
+/* ══════════════════════════ CUSTOMER ══════════════════════════ */
+function renderCustomer(){
+  document.getElementById('cust-table-label').textContent=`Table ${S.tableNo}`;
+  updateTicker();updateCoins();custTab(S.custTab||'specials');updateCartBadge();
+}
+function updateTicker(){
+  const av=S.announcements.filter(a=>a.active);
+  const w=document.getElementById('cust-ticker-wrap');
+  if(av.length){w.style.display='block';document.getElementById('cust-ticker').textContent=av.map(a=>a.text).join('  ·  ');}
+  else w.style.display='none';
+}
+function updateCoins(){document.getElementById('coin-count').textContent=S.coins+' Zaika Coins';}
+function custTab(tab){
+  S.custTab=tab;
+  ['specials','menu','cart'].forEach(t=>{const b=document.getElementById('nav-'+t);if(b)b.style.color=t===tab?'var(--saffron)':'var(--muted)';});
+  const el=document.getElementById('cust-content');
+  if(tab==='specials')el.innerHTML=renderSpecialsHTML();
+  if(tab==='menu')el.innerHTML=renderMenuHTML();
+  if(tab==='cart')el.innerHTML=renderCartHTML();
+  checkCombo();
+}
+const SPICY=['','🌶','🌶🌶','🌶🌶🌶'];
+function foodCardHTML(item,special=false,delay=0){
+  const inCart=S.cart.find(i=>i.id===item.id);
+  return `<div class="fu" style="animation-delay:${delay*.07}s;background:var(--card);border:1px solid ${special?'rgba(245,198,66,.38)':'var(--b1)'};border-radius:18px;padding:15px;margin-bottom:11px;display:flex;gap:13px;align-items:flex-start;position:relative;overflow:hidden">
+    ${special?`<div style="position:absolute;top:0;right:0;background:linear-gradient(135deg,var(--gold),#a08000);padding:4px 12px 4px 22px;border-radius:0 18px 0 18px;font-size:9px;color:#1a1000;font-weight:700;letter-spacing:1px">SPECIAL</div>`:''}
+    <div style="width:70px;height:70px;border-radius:14px;background:linear-gradient(135deg,var(--surf),var(--b1));display:flex;align-items:center;justify-content:center;font-size:34px;flex-shrink:0;border:1px solid var(--b2)">${item.emoji}</div>
+    <div style="flex:1;min-width:0">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px">
+        <div style="font-family:var(--serif);font-size:15px;color:var(--text)">${item.name}</div>
+        ${item.veg!=null?`<span class="tag" style="background:${item.veg?'var(--tealD)':'var(--roseD)'};color:${item.veg?'var(--teal)':'var(--rose)'}">${item.veg?'Veg':'Non-Veg'}</span>`:''}
+        ${(item.spicy||0)>0?`<span style="font-size:10px">${SPICY[item.spicy]}</span>`:''}
+        ${item.popular?`<span class="tag" style="background:var(--saffronD);color:var(--saffron)">Popular</span>`:''}
+      </div>
+      <div style="font-size:10px;color:var(--muted);line-height:1.65;margin-bottom:12px">${item.desc}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="font-family:var(--serif);font-size:19px;color:var(--saffron)">₹${item.price}</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          ${inCart?`<div style="display:flex;align-items:center;gap:9px;background:var(--saffronD);border:1px solid rgba(255,156,0,.32);border-radius:10px;padding:5px 11px">
+            <button onclick="chgQty(${item.id},-1)" style="background:none;border:none;color:var(--saffron);cursor:pointer;font-size:20px;line-height:1">−</button>
+            <span style="color:var(--saffron);font-weight:700;min-width:18px;text-align:center">${inCart.qty}</span>
+            <button onclick="chgQty(${item.id},1)" style="background:none;border:none;color:var(--saffron);cursor:pointer;font-size:20px;line-height:1">+</button>
+          </div>`:
+          `<button onclick="addCart(${item.id})" style="background:linear-gradient(135deg,var(--saffron),#b05000);border:none;border-radius:10px;width:38px;height:38px;cursor:pointer;color:#1a1000;font-size:22px;display:flex;align-items:center;justify-content:center;font-weight:700">+</button>`}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function renderSpecialsHTML(){
+  const av=S.specials.filter(s=>s.avail);
+  return `<div style="padding:16px">
+    <div style="background:linear-gradient(135deg,#1a1000,#261200);border:1px solid rgba(245,198,66,.32);border-radius:20px;padding:22px 20px;margin-bottom:20px;position:relative;overflow:hidden">
+      <div style="position:absolute;right:-20px;top:-20px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(245,198,66,.14),transparent 70%)"></div>
+      <div style="position:absolute;right:14px;bottom:-4px;font-size:54px;opacity:.11">👨‍🍳</div>
+      <div style="font-size:9px;color:var(--gold);letter-spacing:4px;text-transform:uppercase;margin-bottom:6px">✨ Chef's Curation</div>
+      <div style="font-family:var(--inst);font-size:30px;color:var(--gold)">Today's Specials</div>
+      <div style="font-size:10px;color:rgba(245,198,66,.65);margin-top:4px">Handpicked. Limited. Extraordinary.</div>
+    </div>
+    ${av.length===0?`<div style="font-size:11px;color:var(--muted);text-align:center;padding:40px 0">No specials today. Check the main menu!</div>`:av.map((i,idx)=>foodCardHTML(i,true,idx)).join('')}
+  </div>`;
+}
+function renderMenuHTML(){
+  const cats=[...new Set(S.menu.filter(m=>m.avail).map(m=>m.cat))];
+  const ac=S._menuCat||cats[0]; S._menuCat=ac;
+  const items=S.menu.filter(i=>i.avail&&i.cat===ac&&(!S._menuSearch||i.name.toLowerCase().includes(S._menuSearch.toLowerCase())));
+  return `<div style="padding:16px">
+    <div style="font-family:var(--inst);font-size:26px;color:var(--text);margin-bottom:4px">Full Menu</div>
+    <div style="font-size:10px;color:var(--muted);margin-bottom:14px">Made fresh, served with love</div>
+    <input value="${S._menuSearch||''}" oninput="S._menuSearch=this.value;custTab('menu')" placeholder="🔍  Search dishes..." style="width:100%;background:var(--card);border:1px solid var(--b2);border-radius:12px;padding:11px 14px;color:var(--text);font-size:12px;outline:none;margin-bottom:14px"/>
+    <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:16px">
+      ${cats.map(c=>`<button onclick="S._menuCat='${c}';custTab('menu')" style="padding:7px 15px;border-radius:20px;background:${ac===c?'var(--saffron)':'var(--card)'};border:1px solid ${ac===c?'var(--saffron)':'var(--b2)'};color:${ac===c?'#1a1000':'var(--muted)'};font-size:10px;cursor:pointer;white-space:nowrap;font-weight:${ac===c?700:400};text-transform:uppercase;letter-spacing:.8px">${c}</button>`).join('')}
+    </div>
+    ${items.map((i,idx)=>foodCardHTML(i,false,idx)).join('')}
+    ${!items.length?`<div style="font-size:11px;color:var(--muted);text-align:center;padding:30px 0">No dishes found.</div>`:''}
+  </div>`;
+}
+function renderCartHTML(){
+  const cart=S.cart;
+  if(!cart.length)return`<div style="padding:80px 24px;text-align:center"><div style="font-size:56px;margin-bottom:14px;animation:float 3.5s ease infinite">🛒</div><div style="font-family:var(--inst);font-size:22px;color:var(--muted)">Cart is empty</div><div style="font-size:10px;color:var(--dim);margin-top:8px">Add items from the menu!</div></div>`;
+  const sub=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const gst=Math.round(sub*.05); const total=sub+gst;
+  return`<div style="padding:16px">
+    <div style="font-family:var(--inst);font-size:26px;color:var(--text);margin-bottom:4px">Your Order</div>
+    <div style="display:flex;align-items:center;gap:5px;margin-bottom:18px"><div style="width:6px;height:6px;border-radius:50%;background:var(--teal);animation:pulse 2s ease infinite"></div><span style="font-size:9px;color:var(--teal);letter-spacing:2px">TABLE ${S.tableNo}</span></div>
+    ${cart.map(item=>`<div class="card" style="padding:12px 14px;margin-bottom:9px;display:flex;gap:12px;align-items:center">
+      <div style="font-size:26px;width:44px;height:44px;border-radius:11px;background:var(--surf);display:flex;align-items:center;justify-content:center">${item.emoji}</div>
+      <div style="flex:1"><div style="font-family:var(--serif);font-size:14px;color:var(--text)">${item.name}</div><div style="font-size:10px;color:var(--muted)">₹${item.price} each</div></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button onclick="chgQty(${item.id},-1)" style="background:var(--surf);border:1px solid var(--b2);border-radius:7px;width:28px;height:28px;color:var(--text);cursor:pointer;font-size:16px">−</button>
+        <span style="color:var(--text);min-width:14px;text-align:center">${item.qty}</span>
+        <button onclick="chgQty(${item.id},1)" style="background:var(--saffron);border:none;border-radius:7px;width:28px;height:28px;color:#1a1000;cursor:pointer;font-size:16px;font-weight:700">+</button>
+      </div>
+      <div style="font-size:12px;color:var(--text);min-width:44px;text-align:right;font-weight:700">₹${item.price*item.qty}</div>
+    </div>`).join('')}
+    <div style="margin-bottom:14px">
+      <label class="field-label">Special Instructions</label>
+      <textarea id="order-note" placeholder="e.g. Less spicy, no onions..." rows="2" style="width:100%;background:var(--card);border:1px solid var(--b2);border-radius:10px;padding:11px 14px;color:var(--text);font-size:12px;outline:none;resize:none">${S._orderNote||''}</textarea>
+    </div>
+    <div class="card" style="padding:16px;margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:11px;color:var(--muted)">Subtotal</span><span style="font-size:11px;color:var(--text)">₹${sub}</span></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:11px;color:var(--muted)">GST (5%)</span><span style="font-size:11px;color:var(--text)">₹${gst}</span></div>
+      <div style="height:1px;background:var(--b1);margin:10px 0"></div>
+      <div style="display:flex;justify-content:space-between">
+        <div style="font-family:var(--serif);font-size:18px;color:var(--text)">Total</div>
+        <div style="font-family:var(--serif);font-size:18px;color:var(--saffron)">₹${total}</div>
+      </div>
+      <div style="margin-top:8px;font-size:10px;color:var(--violet)">🪙 You'll earn ${Math.floor(total/10)} Zaika Coins with this order</div>
+    </div>
+    <button onclick="placeOrder()" style="width:100%;background:linear-gradient(135deg,var(--saffron),#a04800);border:none;border-radius:16px;padding:18px;color:#1a1000;cursor:pointer;box-shadow:0 8px 32px rgba(255,156,0,.35)">
+      <div style="font-family:var(--inst);font-size:20px;letter-spacing:2px">🍽️ Place Order</div>
+    </button>
+  </div>`;
+}
+function addCart(id){
+  const item=[...S.menu,...S.specials].find(i=>i.id==id);if(!item)return;
+  const ex=S.cart.find(i=>i.id===item.id);
+  if(ex)ex.qty++;else S.cart.push({...item,qty:1});
+  updateCartBadge();custTab(S.custTab);checkCombo();
+}
+function chgQty(id,d){
+  const idx=S.cart.findIndex(i=>i.id==id);if(idx<0){if(d>0)addCart(id);return;}
+  S.cart[idx].qty=Math.max(0,S.cart[idx].qty+d);
+  if(S.cart[idx].qty===0)S.cart.splice(idx,1);
+  updateCartBadge();custTab(S.custTab);checkCombo();
+}
+function updateCartBadge(){
+  const qty=S.cart.reduce((s,i)=>s+i.qty,0);
+  const b=document.getElementById('cart-badge');if(!b)return;
+  if(qty>0){b.style.display='flex';b.textContent=qty;}else b.style.display='none';
+}
+function checkCombo(){
+  const ids=S.cart.map(i=>i.id);
+  const banner=document.getElementById('combo-banner');if(!banner)return;
+  for(const c of S.combos){
+    const miss=c.items.filter(id=>!ids.includes(id));
+    if(miss.length>0&&miss.length<c.items.length){
+      const names=miss.map(id=>{const it=S.menu.find(m=>m.id===id);return it?it.name:'?';});
+      document.getElementById('combo-text').innerHTML=`Add <b>${names.join(' + ')}</b> to complete the <b style="color:var(--gold)">${c.name}</b> and save ₹${c.savings}!`;
+      banner.style.display='block';return;
+    }
+  }
+  banner.style.display='none';
+}
+function placeOrder(){
+  const note=document.getElementById('order-note')?.value||'';
+  S._orderNote='';
+  const sub=S.cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const total=sub+Math.round(sub*.05);
+  const o={id:++S.oid,table:S.tableNo,items:[...S.cart],total,note,status:'new',time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}),ts:Date.now(),date:new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short'})};
+  S.orders.unshift(o);
+  S.coins+=Math.floor(total/10);S.cart=[];
+  updateCartBadge();updateCoins();
+  // Show toast
+  const t=document.getElementById('order-toast');
+  t.style.display='block';
+  t.innerHTML=`<div class="pi" style="background:#081a10;border:1px solid rgba(0,212,168,.28);border-radius:16px;padding:16px 18px;display:flex;align-items:center;gap:12px">
+    <div style="font-size:28px">🎉</div>
+    <div><div style="font-family:var(--serif);font-size:16px;color:var(--teal)">Order #${o.id} Confirmed!</div><div style="font-size:10px;color:var(--muted);margin-top:3px">We're making it for Table ${S.tableNo} — sit back!</div></div>
+  </div><button onclick="document.getElementById('order-toast').style.display='none'" style="background:none;border:none;color:var(--teal);font-size:10px;cursor:pointer;text-decoration:underline;margin-top:8px;display:block">Order more?</button>`;
+  // Floating emoji celebration
+  launchCelebration();
+  custTab('specials');
+}
+
+/* ══════════════════════════ CELEBRATION ══════════════════════════ */
+function launchCelebration(){
+  const layer=document.getElementById('celebrate-layer');
+  const emojis=['🎉','🎊','✨','🍛','⭐','🥳','🎈','💫','🙏','👏','🔥','💥'];
+  const count=18;
+  for(let i=0;i<count;i++){
+    setTimeout(()=>{
+      const e=document.createElement('div');
+      e.className='float-emoji';
+      e.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+      e.style.left=Math.random()*90+5+'%';
+      e.style.bottom='10%';
+      e.style.animationDuration=(1.2+Math.random()*.8)+'s';
+      e.style.animationDelay='0s';
+      e.style.fontSize=(24+Math.random()*20)+'px';
+      layer.appendChild(e);
+      setTimeout(()=>e.remove(),2200);
+    },i*90);
+  }
+}
+
+/* ══════════════════════════ RATING ══════════════════════════ */
+let _rStar=0;
+function openRating(){_rStar=0;document.getElementById('rating-modal').style.display='block';document.getElementById('rating-body').innerHTML=ratingHTML();}
+function closeRating(){document.getElementById('rating-modal').style.display='none';}
+function ratingHTML(done=false){
+  if(done)return`<div style="text-align:center;padding:20px 0"><div style="font-size:52px;margin-bottom:12px">🙏</div><div style="font-family:var(--serif);font-size:22px;color:var(--teal)">Thank You!</div><div style="font-size:11px;color:var(--muted);margin-top:6px">Your feedback means the world to us.</div></div>`;
+  return`<div style="font-size:11px;color:var(--muted);margin-bottom:20px">How was your experience at Table ${S.tableNo}?</div>
+    <div style="display:flex;justify-content:center;gap:12px;margin-bottom:20px">
+      ${[1,2,3,4,5].map(s=>`<button onclick="setRStar(${s})" style="font-size:38px;background:none;border:none;cursor:pointer;transition:transform .15s;transform:${_rStar>=s?'scale(1.25)':'scale(1)'};filter:${_rStar>=s?'drop-shadow(0 0 8px gold)':'grayscale(1)'}">${_rStar>=s?'⭐':'☆'}</button>`).join('')}
+    </div>
+    <div style="margin-bottom:14px"><label class="field-label">Comments (optional)</label><textarea id="r-comment" placeholder="Tell us what you loved..." rows="2" style="width:100%;background:var(--surf);border:1px solid var(--b2);border-radius:10px;padding:11px 14px;color:var(--text);font-size:12px;outline:none;resize:none"></textarea></div>
+    <button onclick="submitRating()" class="btn btn-primary btn-full" style="opacity:${_rStar?1:.5}">Submit Review</button>`;
+}
+function setRStar(s){_rStar=s;document.getElementById('rating-body').innerHTML=ratingHTML();}
+function submitRating(){
+  if(!_rStar)return;
+  S.ratings.unshift({table:S.tableNo,stars:_rStar,comment:document.getElementById('r-comment')?.value||'',time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})});
+  document.getElementById('rating-body').innerHTML=ratingHTML(true);
+  setTimeout(closeRating,1800);
+}
+
+/* ══════════════════════════ LOGIN ══════════════════════════ */
+function renderLoginProfiles(){
+  document.getElementById('login-profiles').style.display='block';
+  document.getElementById('login-pin-screen').style.display='none';
+  const active=S.accounts.filter(a=>a.active!==false);
+  const inactive=S.accounts.filter(a=>a.active===false);
+  document.getElementById('login-profiles').innerHTML=`
+    <div style="font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;text-align:center">Select your profile</div>
+    ${active.map(acc=>`<button onclick="selLogin('${acc.id}')" style="width:100%;background:var(--card);border:1px solid var(--b2);border-radius:16px;padding:16px 20px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:border-color .18s;text-align:left"
+      onmouseover="this.style.borderColor='var(--saffron)'" onmouseout="this.style.borderColor='var(--b2)'">
+      <div style="position:relative;font-size:27px;width:46px;height:46px;border-radius:12px;background:var(--surf);display:flex;align-items:center;justify-content:center">${acc.avatar}<div style="position:absolute;bottom:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:var(--teal);border:2px solid var(--card)"></div></div>
+      <div><div style="font-family:var(--serif);font-size:16px;color:var(--text)">${acc.name}</div><div style="font-size:9px;color:${acc.role==='owner'?'var(--saffron)':'var(--teal)'};text-transform:uppercase;letter-spacing:1px">${acc.subrole||acc.role}</div></div>
+      <div style="margin-left:auto;color:var(--dim);font-size:18px">›</div>
+    </button>`).join('')}
+    ${inactive.length?`<div style="font-size:9px;color:var(--dim);text-align:center;margin-top:8px;padding:8px;border:1px solid var(--b1);border-radius:10px">⚠️ ${inactive.map(a=>a.name).join(', ')} ${inactive.length>1?'are':'is'} currently inactive</div>`:''}`;
+}
+function selLogin(id){
+  const acc=S.accounts.find(a=>a.id===id);if(!acc)return;
+  S._selLogin=acc;
+  document.getElementById('login-profiles').style.display='none';
+  document.getElementById('login-pin-screen').style.display='block';
+  document.getElementById('login-avatar').textContent=acc.avatar;
+  document.getElementById('login-name').textContent=acc.name;
+  const r=document.getElementById('login-role');r.style.color=acc.role==='owner'?'var(--saffron)':'var(--teal)';r.textContent=acc.subrole||acc.role;
+  document.getElementById('login-pass').value='';
+  document.getElementById('login-error').style.display='none';
+}
+function backToProfiles(){renderLoginProfiles();}
+let _pviz=false;
+function togglePassVis(){_pviz=!_pviz;const i=document.getElementById('login-pass');if(i)i.type=_pviz?'text':'password';const e=document.getElementById('pass-eye');if(e)e.textContent=_pviz?'🙈':'👁';}
+function tryLogin(){
+  const pass=document.getElementById('login-pass').value;const acc=S._selLogin;if(!acc||!pass)return;
+  if(acc.password===pass){S.user=acc;S.ownerTab='overview';goTo(acc.role);}
+  else{const e=document.getElementById('login-error');e.textContent='Wrong password. Try again.';e.style.display='block';document.getElementById('login-pass').value='';}
+}
+function logout(){S.user=null;if(clockInt){clearInterval(clockInt);clockInt=null;}goTo('home');}
+
+/* ══════════════════════════ OWNER ══════════════════════════ */
+let clockInt=null;
+function startClock(){if(clockInt)clearInterval(clockInt);tick();clockInt=setInterval(tick,1000);}
+function tick(){const e=document.getElementById('owner-clock');if(e)e.textContent=`OWNER · ${new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}`;}
+
+const ONAV=[
+  {id:'overview',i:'📊',l:'Overview'},
+  {id:'orders',  i:'📋',l:'Orders'},
+  {id:'payments',i:'💳',l:'Payments'},
+  {id:'menu',    i:'🍛',l:'Menu'},
+  {id:'specials',i:'⭐',l:'Specials'},
+  {id:'staff',   i:'👥',l:'Staff'},
+  {id:'tables',  i:'🪑',l:'Table Codes'},
+  {id:'passwords',i:'🔑',l:'Passwords'},
+  {id:'ann',     i:'📢',l:'Announcements'},
+  {id:'reviews', i:'💬',l:'Reviews'},
+];
+
+function renderOwnerTab(tab){
+  S.ownerTab=tab;
+  const active=S.orders.filter(o=>['new','preparing','ready'].includes(o.status)).length;
+  document.getElementById('owner-tab-title').innerHTML=`${ONAV.find(n=>n.id===tab)?.i||''} ${ONAV.find(n=>n.id===tab)?.l||''}`;
+  document.getElementById('owner-avatar').textContent=S.user?.avatar||'';
+  const ab=document.getElementById('active-badge'),ac=document.getElementById('active-count');
+  if(active>0){ab.style.display='block';ac.textContent=`${active} active`;}else ab.style.display='none';
+  document.getElementById('drawer-nav').innerHTML=ONAV.map(n=>`
+    <button onclick="ownerTab('${n.id}')" style="width:100%;display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:11px;background:${tab===n.id?'var(--saffronD)':'none'};border:1px solid ${tab===n.id?'rgba(255,156,0,.32)':'transparent'};color:${tab===n.id?'var(--saffron)':'var(--muted)'};font-size:11px;cursor:pointer;text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px;transition:all .17s;text-align:left">
+      <span style="font-size:16px">${n.i}</span>${n.l}
+      ${n.id==='orders'&&active>0?`<span style="margin-left:auto;background:var(--rose);color:#fff;border-radius:50%;width:19px;height:19px;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:700">${active}</span>`:''}
+    </button>`).join('');
+  document.getElementById('drawer-user').innerHTML=`<div style="font-size:22px;width:36px;height:36px;border-radius:10px;background:var(--card);display:flex;align-items:center;justify-content:center">${S.user?.avatar||''}</div><div><div style="font-size:12px;color:var(--text)">${S.user?.name||''}</div><div style="font-size:8px;color:var(--saffron);text-transform:uppercase">Owner</div></div>`;
+  const c=document.getElementById('owner-content');
+  if(tab==='overview')c.innerHTML=renderOverview();
+  else if(tab==='orders')c.innerHTML=renderOrders(true);
+  else if(tab==='payments')c.innerHTML=renderPayments();
+  else if(tab==='menu')c.innerHTML=renderMenuPanel();
+  else if(tab==='specials')c.innerHTML=renderSpecialsPanel();
+  else if(tab==='staff')c.innerHTML=renderStaffPanel();
+  else if(tab==='tables')c.innerHTML=renderTableCodes();
+  else if(tab==='passwords')c.innerHTML=renderPasswords();
+  else if(tab==='ann')c.innerHTML=renderAnnPanel();
+  else if(tab==='reviews')c.innerHTML=renderReviews();
+}
+function ownerTab(t){toggleDrawer();renderOwnerTab(t);}
+function toggleDrawer(){
+  const d=document.getElementById('drawer'),o=document.getElementById('drawer-overlay');
+  const op=d.style.display==='flex';d.style.display=op?'none':'flex';o.style.display=op?'none':'block';
+}
+
+/* ── OVERVIEW ── */
+function renderOverview(){
+  const del=S.orders.filter(o=>o.status==='delivered');
+  const rev=del.reduce((s,o)=>s+o.total,0);
+  const active=S.orders.filter(o=>['new','preparing','ready'].includes(o.status)).length;
+  const avgStar=S.ratings.length?(S.ratings.reduce((s,r)=>s+r.stars,0)/S.ratings.length).toFixed(1):'-';
+  const tables=[...new Set(S.orders.map(o=>o.table))].length;
+  const avg=S.orders.length?(S.orders.reduce((s,o)=>s+o.total,0)/S.orders.length).toFixed(0):0;
+  // Inactive staff notice
+  const inactive=S.accounts.filter(a=>a.role==='staff'&&a.active===false);
+  return`<div class="fu">
+    <div style="font-family:var(--inst);font-size:28px;color:var(--text);margin-bottom:4px">Today's Overview</div>
+    <div style="font-size:9px;color:var(--muted);margin-bottom:${inactive.length?'12px':'20px'}">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</div>
+    ${inactive.length?`<div style="background:rgba(255,156,0,.1);border:1px solid rgba(255,156,0,.3);border-radius:12px;padding:12px 14px;margin-bottom:18px;display:flex;align-items:center;gap:10px">
+      <span style="font-size:20px">⚠️</span>
+      <div><div style="font-size:11px;color:var(--saffron);font-weight:700">Staff Status Alert</div><div style="font-size:10px;color:var(--muted);margin-top:2px">${inactive.map(a=>`${a.avatar} ${a.name} (${a.subrole})`).join(', ')} ${inactive.length>1?'are':'is'} marked <b>Inactive</b>. <a href="#" onclick="ownerTab('staff');return false" style="color:var(--saffron)">Manage Staff →</a></div></div>
+    </div>`:''}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:22px">
+      ${[['Revenue','₹'+rev,'Delivered orders','var(--teal)'],['Active',active,'In kitchen now',active>3?'var(--rose)':'var(--saffron)'],['Total Orders',S.orders.length,'Placed today','var(--text)'],['Avg Rating',avgStar+'★',S.ratings.length+' reviews','var(--gold)'],['Tables Served',tables,'Unique tables','var(--violet)'],['Avg Order','₹'+avg,'Per order','var(--text)']].map(([l,v,sub,col],i)=>`
+        <div class="card fu s${Math.min(i+1,5)}" style="padding:16px 14px">
+          <div style="font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:7px">${l}</div>
+          <div style="font-family:var(--serif);font-size:28px;color:${col}">${v}</div>
+          <div style="font-size:9px;color:var(--dim);margin-top:4px">${sub}</div>
+        </div>`).join('')}
+    </div>
+    <div style="font-family:var(--serif);font-size:16px;color:var(--text);margin-bottom:12px">Recent Orders</div>
+    ${!S.orders.length?`<div class="card" style="padding:28px;text-align:center"><div style="font-size:10px;color:var(--dim)">No orders yet. Waiting for the first table...</div></div>`:
+    S.orders.slice(0,6).map(o=>`<div class="card" style="padding:11px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px">
+      <div style="width:4px;height:36px;border-radius:2px;background:${SC(o.status)};flex-shrink:0"></div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:12px;color:var(--text);font-weight:700">#${o.id}</span><span class="tag" style="background:var(--tealD);color:var(--teal)">Table ${o.table}</span><span style="font-size:9px;color:var(--muted)">${o.time}</span></div>
+        <div style="font-size:9px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.items.map(i=>i.name).join(', ')}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0"><div style="font-size:12px;color:var(--text);font-weight:700">₹${o.total}</div><span class="tag" style="background:${SC(o.status)}22;color:${SC(o.status)}">${SL(o.status)}</span></div>
+    </div>`).join('')}
+  </div>`;
+}
+
+/* ── STATUS HELPERS ── */
+function SC(s){return{new:'var(--rose)',preparing:'var(--saffron)',ready:'var(--teal)',delivered:'var(--muted)',cancelled:'var(--dim)'}[s]||'var(--muted)';}
+function SL(s){return{new:'New',preparing:'Preparing',ready:'Ready!',delivered:'Delivered',cancelled:'Cancelled'}[s]||s;}
+function SN(s){return{new:'preparing',preparing:'ready',ready:'delivered'}[s];}
+function SNL(s){return{new:'▶ Start Prep',preparing:'✓ Mark Ready',ready:'🚀 Delivered'}[s];}
+
+/* ── PAYMENTS (GPay-style) ── */
+function renderPayments(){
+  const todayOrders=S.orders.filter(o=>o.status==='delivered');
+  const todayRev=todayOrders.reduce((s,o)=>s+o.total,0);
+  const todayGST=Math.round(todayRev*.05/(1+.05));
+  const todayNet=todayRev-todayGST;
+  const hist=S.payHistory;
+  const last30=hist.reduce((s,d)=>s+d.rev,0);
+  const maxRev=Math.max(...hist.map(d=>d.rev),1);
+  const catBreak=[];
+  S.orders.filter(o=>o.status==='delivered').forEach(o=>o.items.forEach(it=>{const ex=catBreak.find(c=>c.cat===it.cat);if(ex)ex.rev+=it.price*it.qty;else catBreak.push({cat:it.cat,rev:it.price*it.qty});}));
+  const maxCat=Math.max(...catBreak.map(c=>c.rev),1);
+  return`<div class="fu">
+    <div style="font-family:var(--inst);font-size:28px;color:var(--text);margin-bottom:20px">Payments</div>
+
+    <!-- TODAY SUMMARY — GPay style -->
+    <div style="background:linear-gradient(135deg,#1a1200,#0e0c16);border:1px solid rgba(255,156,0,.3);border-radius:20px;padding:24px;margin-bottom:16px;position:relative;overflow:hidden">
+      <div style="position:absolute;right:-20px;top:-20px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,156,0,.12),transparent 70%)"></div>
+      <div style="font-size:9px;color:var(--saffron);letter-spacing:3px;text-transform:uppercase;margin-bottom:8px">Today's Collection</div>
+      <div style="font-family:var(--inst);font-size:48px;color:var(--saffron);letter-spacing:1px;line-height:1">₹${todayRev.toLocaleString('en-IN')}</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:6px">${todayOrders.length} delivered orders</div>
+      <div style="display:flex;gap:16px;margin-top:18px">
+        <div style="flex:1;background:rgba(0,0,0,.3);border-radius:12px;padding:12px">
+          <div style="font-size:9px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:1px">Net Revenue</div>
+          <div style="font-family:var(--serif);font-size:20px;color:var(--green)">₹${todayNet.toLocaleString('en-IN')}</div>
+        </div>
+        <div style="flex:1;background:rgba(0,0,0,.3);border-radius:12px;padding:12px">
+          <div style="font-size:9px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:1px">GST Collected</div>
+          <div style="font-family:var(--serif);font-size:20px;color:var(--violet)">₹${todayGST.toLocaleString('en-IN')}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 30-DAY TOTAL -->
+    <div class="payment-pill" style="margin-bottom:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Last 30 Days</div>
+          <div style="font-family:var(--serif);font-size:32px;color:var(--gold)">₹${last30.toLocaleString('en-IN')}</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:3px">${hist.reduce((s,d)=>s+d.orders,0)} total orders</div>
+        </div>
+        <div style="font-size:40px;opacity:.25">📈</div>
+      </div>
+    </div>
+
+    <!-- BAR CHART — 30 day revenue -->
+    <div class="card" style="padding:18px;margin-bottom:16px">
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px">Daily Revenue — Last 30 Days</div>
+      <div style="display:flex;align-items:flex-end;gap:3px;height:80px">
+        ${hist.map((d,i)=>{
+          const h=Math.round((d.rev/maxRev)*76);
+          const isToday=i===hist.length-1;
+          return`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px">
+            <div title="₹${d.rev} on ${d.date}" style="width:100%;height:${h}px;border-radius:3px 3px 0 0;background:${isToday?'var(--saffron)':'rgba(255,156,0,.3)'};min-height:3px;transition:height .5s ease;cursor:pointer" onmouseover="this.style.background='var(--saffron)'" onmouseout="this.style.background='${isToday?'var(--saffron)':'rgba(255,156,0,.3)'}'" ></div>
+          </div>`;}).join('')}
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px">
+        <div style="font-size:8px;color:var(--dim)">${hist[0].date}</div>
+        <div style="font-size:8px;color:var(--saffron)">Today: ₹${hist[hist.length-1].rev.toLocaleString('en-IN')}</div>
+        <div style="font-size:8px;color:var(--dim)">${hist[hist.length-1].date}</div>
+      </div>
+    </div>
+
+    <!-- CATEGORY BREAKDOWN -->
+    ${catBreak.length?`<div class="card" style="padding:18px;margin-bottom:16px">
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px">Revenue by Category</div>
+      ${catBreak.sort((a,b)=>b.rev-a.rev).map(c=>`
+        <div style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+            <span style="font-size:11px;color:var(--text)">${c.cat}</span>
+            <span style="font-size:11px;color:var(--saffron)">₹${c.rev.toLocaleString('en-IN')}</span>
+          </div>
+          <div style="height:6px;border-radius:3px;background:var(--dim)"><div style="height:100%;border-radius:3px;background:linear-gradient(90deg,var(--saffron),var(--rose));width:${Math.round((c.rev/maxCat)*100)}%;transition:width .8s ease"></div></div>
+        </div>`).join('')}
+    </div>`:''}
+
+    <!-- ORDER DETAILS TABLE -->
+    <div class="card" style="padding:18px">
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px">Today's Order Log</div>
+      ${!todayOrders.length?`<div style="font-size:10px;color:var(--dim);text-align:center;padding:20px 0">No delivered orders yet today.</div>`:
+      todayOrders.map(o=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--b1)">
+        <div>
+          <div style="font-size:11px;color:var(--text);font-weight:700">#${o.id} · Table ${o.table}</div>
+          <div style="font-size:9px;color:var(--muted);margin-top:2px">${o.time} · ${o.items.length} item${o.items.length>1?'s':''}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:var(--serif);font-size:15px;color:var(--saffron)">₹${o.total}</div>
+          <div style="font-size:9px;color:var(--green)">+${Math.floor(o.total/10)} coins</div>
+        </div>
+      </div>`).join('')}
+      ${todayOrders.length?`<div style="display:flex;justify-content:space-between;padding-top:12px"><span style="font-size:11px;color:var(--muted)">Total</span><span style="font-family:var(--serif);font-size:18px;color:var(--saffron)">₹${todayRev.toLocaleString('en-IN')}</span></div>`:''}
+    </div>
+  </div>`;
+}
+
+/* ── ORDERS PANEL ── */
+function renderOrders(isOwner){
+  const filt=S._orderFilter||'active';
+  const filters=[{id:'active',l:'Active'},{id:'new',l:'New'},{id:'preparing',l:'Prep'},{id:'ready',l:'Ready'},{id:'delivered',l:'Done'},{id:'all',l:'All'}];
+  const cnt=f=>f==='all'?S.orders.length:f==='active'?S.orders.filter(o=>['new','preparing','ready'].includes(o.status)).length:S.orders.filter(o=>o.status===f).length;
+  const shown=S.orders.filter(o=>filt==='all'?true:filt==='active'?['new','preparing','ready'].includes(o.status):o.status===filt);
+  return`<div class="fu">
+    <div style="font-family:var(--inst);font-size:28px;color:var(--text);margin-bottom:16px">Orders</div>
+    <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:18px">
+      ${filters.map(f=>`<button onclick="setOFilt('${f.id}')" style="padding:7px 14px;border-radius:20px;background:${filt===f.id?(SC(f.id)||'var(--saffron)'):'var(--card)'};border:1px solid ${filt===f.id?(SC(f.id)||'var(--saffron)'):'var(--b2)'};color:${filt===f.id?'#fff':'var(--muted)'};font-size:10px;cursor:pointer;white-space:nowrap;font-weight:700;text-transform:uppercase">${f.l} (${cnt(f.id)})</button>`).join('')}
+    </div>
+    ${!shown.length?`<div class="card" style="padding:36px;text-align:center"><div style="font-size:10px;color:var(--dim)">No orders here.</div></div>`:
+    shown.map(o=>`<div class="card fu" style="border-color:${SC(o.status)}44;margin-bottom:14px;overflow:hidden">
+      <div style="height:4px;background:${SC(o.status)}"></div>
+      <div style="padding:14px 16px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+          <div style="font-family:var(--serif);font-size:18px;color:var(--text)">#${o.id}</div>
+          <span class="tag" style="background:var(--tealD);color:var(--teal)">Table ${o.table}</span>
+          <span style="font-size:9px;color:var(--muted)">${o.time}</span>
+          <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+            <span class="tag" style="background:${SC(o.status)}22;color:${SC(o.status)}">${SL(o.status)}</span>
+            <span style="font-size:13px;color:var(--text);font-weight:700">₹${o.total}</span>
+          </div>
+        </div>
+        ${o.note?`<div style="background:var(--saffronD);border:1px solid rgba(255,156,0,.22);border-radius:8px;padding:7px 12px;margin-bottom:12px"><span style="font-size:10px;color:var(--saffron)">📝 ${o.note}</span></div>`:''}
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+          ${o.items.map(it=>`<div style="background:var(--surf);border:1px solid var(--b1);border-radius:8px;padding:6px 10px;display:flex;align-items:center;gap:5px"><span style="font-size:14px">${it.emoji}</span><span style="font-size:10px;color:var(--text)">${it.qty}× ${it.name}</span></div>`).join('')}
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${SN(o.status)?`<button onclick="updOrd(${o.id},'${SN(o.status)}')" style="background:${SC(SN(o.status))}22;border:1px solid ${SC(SN(o.status))}44;border-radius:10px;padding:9px 16px;color:${SC(SN(o.status))};font-size:10px;cursor:pointer;text-transform:uppercase;letter-spacing:.8px;font-weight:700">${SNL(o.status)}</button>`:''}
+          ${isOwner&&!['delivered','cancelled'].includes(o.status)?`<button onclick="canOrd(${o.id})" class="btn btn-danger btn-sm">Cancel</button>`:''}
+          ${['delivered','cancelled'].includes(o.status)?`<span style="font-size:10px;color:var(--dim)">✓ ${SL(o.status)}</span>`:''}
+        </div>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+function setOFilt(f){S._orderFilter=f;renderOwnerTab(S.ownerTab);}
+function updOrd(id,s){const o=S.orders.find(o=>o.id===id);if(o)o.status=s;renderOwnerTab(S.ownerTab);if(S.screen==='staff')renderStaff();}
+function canOrd(id){const o=S.orders.find(o=>o.id===id);if(o)o.status='cancelled';renderOwnerTab(S.ownerTab);}
+
+/* ── MENU PANEL ── */
+function renderMenuPanel(){
+  const cats=[...new Set(['Starters','Mains','Breads','Desserts','Drinks',...S.menu.map(m=>m.cat)])];
+  return`<div class="fu">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <div style="font-family:var(--inst);font-size:28px;color:var(--text)">Menu Manager</div>
+      <button onclick="openSheet('add-menu')" class="btn btn-primary btn-sm">+ Add Item</button>
+    </div>
+    ${cats.map(cat=>{const items=S.menu.filter(i=>i.cat===cat);if(!items.length)return'';return`
+      <div style="margin-bottom:22px">
+        <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:3px;margin-bottom:10px">${cat}</div>
+        ${items.map(item=>`<div class="card" style="padding:12px 14px;margin-bottom:8px;display:flex;gap:11px;align-items:center;opacity:${item.avail?1:.5}">
+          <div style="font-size:24px;width:42px;height:42px;border-radius:10px;background:var(--surf);display:flex;align-items:center;justify-content:center;flex-shrink:0">${item.emoji}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-family:var(--serif);font-size:13px;color:var(--text)">${item.name}</div>
+            <div style="font-size:9px;color:var(--muted)">₹${item.price} · ${item.veg?'🟢':'🔴'} ${(item.spicy||0)>0?SPICY[item.spicy]:''}${item.popular?' · ⭐ Popular':''}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0">
+            <button onclick="S.menu.find(m=>m.id===${item.id}).avail=!S.menu.find(m=>m.id===${item.id}).avail;renderOwnerTab('menu')" style="background:${item.avail?'var(--tealD)':'var(--surf)'};border:1px solid ${item.avail?'rgba(0,212,168,.32)':'var(--b2)'};border-radius:8px;padding:6px 10px;color:${item.avail?'var(--teal)':'var(--muted)'};font-size:10px;cursor:pointer">${item.avail?'On':'Off'}</button>
+            <button onclick="if(confirm('Remove?')){S.menu=S.menu.filter(m=>m.id!==${item.id});renderOwnerTab('menu')}" class="btn btn-danger btn-sm">✕</button>
+          </div>
+        </div>`).join('')}
+      </div>`;}).join('')}
+  </div>`;
+}
+
+/* ── SPECIALS PANEL ── */
+function renderSpecialsPanel(){
+  return`<div class="fu">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+      <div style="font-family:var(--inst);font-size:28px;color:var(--text)">Day's Specials</div>
+      <button onclick="openSheet('add-special')" class="btn btn-sm" style="background:var(--goldD);border:1px solid rgba(245,198,66,.38);color:var(--gold)">+ New Special</button>
+    </div>
+    <div style="font-size:10px;color:var(--muted);margin-bottom:18px">Highlighted on customer Specials tab.</div>
+    ${!S.specials.length?`<div class="card" style="padding:28px;text-align:center"><div style="font-size:10px;color:var(--dim)">No specials. Add one!</div></div>`:''}
+    ${S.specials.map(s=>`<div class="card" style="padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:center;opacity:${s.avail?1:.5};border-color:${s.avail?'rgba(245,198,66,.32)':'var(--b1)'}">
+      <div style="font-size:30px;width:50px;height:50px;border-radius:12px;background:var(--surf);display:flex;align-items:center;justify-content:center;flex-shrink:0">${s.emoji}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-family:var(--serif);font-size:15px;color:var(--text)">${s.name}</div>
+        <div style="font-size:9px;color:var(--muted)">₹${s.price} · ${s.desc}</div>
+        <div style="font-size:9px;color:${s.avail?'var(--gold)':'var(--dim)'};margin-top:2px">${s.avail?'⭐ Live':'Hidden'}</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0">
+        <button onclick="S.specials.find(x=>x.id==='${s.id}').avail=!S.specials.find(x=>x.id==='${s.id}').avail;renderOwnerTab('specials')" style="background:${s.avail?'var(--goldD)':'var(--surf)'};border:1px solid ${s.avail?'rgba(245,198,66,.32)':'var(--b2)'};border-radius:8px;padding:6px 10px;color:${s.avail?'var(--gold)':'var(--muted)'};font-size:10px;cursor:pointer">${s.avail?'Hide':'Show'}</button>
+        <button onclick="S.specials=S.specials.filter(x=>x.id!=='${s.id}');renderOwnerTab('specials')" class="btn btn-danger btn-sm">✕</button>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+/* ── STAFF PANEL ── */
+function renderStaffPanel(){
+  const staff=S.accounts.filter(a=>a.role==='staff');
+  const inactive=staff.filter(a=>a.active===false);
+  return`<div class="fu">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <div style="font-family:var(--inst);font-size:28px;color:var(--text)">Staff Management</div>
+      <button onclick="openSheet('add-staff')" class="btn btn-primary btn-sm">+ Add Staff</button>
+    </div>
+    ${inactive.length?`<div style="background:rgba(255,156,0,.1);border:1px solid rgba(255,156,0,.28);border-radius:12px;padding:12px 14px;margin-bottom:18px;display:flex;align-items:center;gap:10px">
+      <span style="font-size:18px">⚠️</span>
+      <div style="font-size:10px;color:var(--saffron)">${inactive.map(a=>`${a.avatar} ${a.name}`).join(', ')} ${inactive.length>1?'are':'is'} currently marked <b>Inactive</b> and cannot log in.</div>
+    </div>`:''}
+    ${S.accounts.filter(a=>a.role==='owner').map(acc=>`<div class="card" style="padding:16px 18px;margin-bottom:12px;border-color:rgba(255,156,0,.28);display:flex;gap:14px;align-items:center">
+      <div style="font-size:26px;width:48px;height:48px;border-radius:12px;background:var(--saffronD);display:flex;align-items:center;justify-content:center">${acc.avatar}</div>
+      <div style="flex:1"><div style="font-family:var(--serif);font-size:16px;color:var(--text)">${acc.name}</div><div style="font-size:9px;color:var(--saffron)">${acc.subrole} · ${acc.phone}</div></div>
+      <span class="tag" style="background:var(--saffronD);color:var(--saffron)">Owner</span>
+    </div>`).join('')}
+    <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px">Staff (${staff.length})</div>
+    ${!staff.length?`<div class="card" style="padding:28px;text-align:center"><div style="font-size:10px;color:var(--dim)">No staff added yet. Add your first staff member.</div></div>`:''}
+    ${staff.map(acc=>`<div class="card" style="padding:15px 16px;margin-bottom:11px;${!acc.active?'opacity:.6':''}">
+      <div style="display:flex;gap:13px;align-items:center;margin-bottom:12px">
+        <div style="position:relative;font-size:24px;width:46px;height:46px;border-radius:12px;background:var(--surf);display:flex;align-items:center;justify-content:center;border:1px solid var(--b2)">
+          ${acc.avatar}<div style="position:absolute;bottom:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:${acc.active?'var(--teal)':'var(--rose)'};border:2px solid var(--card)"></div>
+        </div>
+        <div style="flex:1">
+          <div style="font-family:var(--serif);font-size:15px;color:var(--text)">${acc.name}</div>
+          <div style="font-size:9px;color:var(--teal)">${acc.subrole}</div>
+          ${acc.phone?`<div style="font-size:9px;color:var(--muted)">📞 ${acc.phone}</div>`:''}
+        </div>
+        <span class="tag" style="background:${acc.active?'var(--tealD)':'var(--roseD)'};color:${acc.active?'var(--teal)':'var(--rose)'}">${acc.active?'Active':'Inactive'}</span>
+      </div>
+      <div style="height:1px;background:var(--b1);margin-bottom:12px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button onclick="openSheet('edit-staff','${acc.id}')" class="btn btn-ghost btn-sm">✏️ Edit</button>
+        <button onclick="S.accounts.find(a=>a.id==='${acc.id}').active=!S.accounts.find(a=>a.id==='${acc.id}').active;renderOwnerTab('staff')" style="background:${acc.active?'var(--roseD)':'var(--tealD)'};border:1px solid ${acc.active?'rgba(255,64,96,.3)':'rgba(0,212,168,.3)'};border-radius:9px;padding:7px 13px;color:${acc.active?'var(--rose)':'var(--teal)'};font-size:10px;cursor:pointer">${acc.active?'Mark Inactive':'Mark Active'}</button>
+        <button onclick="if(confirm('Remove '+${JSON.stringify(acc.name)}+'?')){S.accounts=S.accounts.filter(a=>a.id!=='${acc.id}');renderOwnerTab('staff')}" class="btn btn-danger btn-sm">🗑 Remove</button>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+/* ── TABLE CODES ── */
+function renderTableCodes(){
+  return`<div class="fu">
+    <div style="font-family:var(--inst);font-size:28px;color:var(--text);margin-bottom:4px">Table Codes</div>
+    <div style="font-size:10px;color:var(--muted);margin-bottom:22px">Customers enter these codes on their browser to order from their table.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
+      ${Object.entries(S.tableCodes).map(([t,code])=>`<div class="card" style="padding:14px">
+        <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px">Table ${t}</div>
+        <div style="display:flex;gap:7px">
+          <input id="tc-${t}" value="${code}" maxlength="8" oninput="this.value=this.value.toUpperCase()" style="flex:1;background:var(--surf);border:1px solid var(--b2);border-radius:9px;padding:9px 10px;color:var(--saffron);font-size:12px;outline:none;text-transform:uppercase;letter-spacing:2px;min-width:0"/>
+          <button id="tcb-${t}" onclick="saveCode(${t})" style="background:var(--saffronD);border:1px solid rgba(255,156,0,.32);border-radius:9px;padding:9px 11px;color:var(--saffron);font-size:10px;cursor:pointer;font-weight:700;flex-shrink:0">Save</button>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+function saveCode(t){const v=document.getElementById('tc-'+t)?.value.trim();if(!v)return;S.tableCodes[t]=v;const b=document.getElementById('tcb-'+t);if(!b)return;b.textContent='✓';b.style.color='var(--teal)';b.style.borderColor='rgba(0,212,168,.32)';setTimeout(()=>{b.textContent='Save';b.style.color='var(--saffron)';b.style.borderColor='rgba(255,156,0,.32)';},1500);}
+
+/* ── PASSWORDS ── */
+function renderPasswords(){
+  return`<div class="fu">
+    <div style="font-family:var(--inst);font-size:28px;color:var(--text);margin-bottom:4px">Manage Passwords</div>
+    <div style="font-size:10px;color:var(--muted);margin-bottom:20px">Update passwords for any account securely.</div>
+    ${S.accounts.map(acc=>`<div class="card" style="padding:18px;margin-bottom:14px" id="pw-${acc.id}">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <div style="font-size:24px;width:42px;height:42px;border-radius:11px;background:var(--surf);display:flex;align-items:center;justify-content:center">${acc.avatar}</div>
+        <div style="flex:1"><div style="font-family:var(--serif);font-size:15px;color:var(--text)">${acc.name}</div><div style="font-size:9px;color:${acc.role==='owner'?'var(--saffron)':'var(--teal)'}">${acc.subrole||acc.role}</div></div>
+        <span id="pws-${acc.id}" style="display:none;font-size:9px;color:var(--teal)">✓ Updated</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+        <div><label class="field-label">New Password</label>
+          <div style="position:relative"><input type="password" id="pw-n-${acc.id}" class="field-input" placeholder="Min 4 chars"/><button onclick="this.previousElementSibling.type=this.previousElementSibling.type==='password'?'text':'password';this.textContent=this.previousElementSibling.type==='password'?'👁':'🙈'" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:14px;color:var(--muted)">👁</button></div>
+        </div>
+        <div><label class="field-label">Confirm</label>
+          <div style="position:relative"><input type="password" id="pw-c-${acc.id}" class="field-input" placeholder="Repeat"/><button onclick="this.previousElementSibling.type=this.previousElementSibling.type==='password'?'text':'password';this.textContent=this.previousElementSibling.type==='password'?'👁':'🙈'" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:14px;color:var(--muted)">👁</button></div>
+        </div>
+      </div>
+      <div id="pw-e-${acc.id}" style="font-size:10px;color:var(--rose);margin-bottom:8px;display:none;padding:7px 10px;background:var(--roseD);border-radius:8px"></div>
+      <button onclick="savePw('${acc.id}')" class="btn btn-primary btn-sm">Update Password</button>
+    </div>`).join('')}
+  </div>`;
+}
+function savePw(id){
+  const np=document.getElementById('pw-n-'+id)?.value||'';
+  const cp=document.getElementById('pw-c-'+id)?.value||'';
+  const e=document.getElementById('pw-e-'+id);
+  if(np.length<4){e.textContent='Password must be at least 4 characters.';e.style.display='block';return;}
+  if(np!==cp){e.textContent="Passwords don't match — please re-enter.";e.style.display='block';return;}
+  S.accounts.find(a=>a.id===id).password=np;
+  e.style.display='none';
+  const s=document.getElementById('pws-'+id);s.style.display='inline';setTimeout(()=>s.style.display='none',2000);
+  document.getElementById('pw-n-'+id).value='';document.getElementById('pw-c-'+id).value='';
+}
+
+/* ── ANNOUNCEMENTS ── */
+function renderAnnPanel(){
+  return`<div class="fu">
+    <div style="font-family:var(--inst);font-size:28px;color:var(--text);margin-bottom:4px">Announcements</div>
+    <div style="font-size:10px;color:var(--muted);margin-bottom:20px">Live banners shown to customers in the ticker.</div>
+    <div class="card" style="padding:18px;margin-bottom:20px;border-color:rgba(255,156,0,.28)">
+      <label class="field-label">New Announcement</label>
+      <input id="ann-txt" class="field-input" placeholder="e.g. 🎉 Happy Hours 3–6 PM today!" style="margin-bottom:12px"/>
+      <div id="ann-err" style="font-size:10px;color:var(--rose);margin-bottom:8px;display:none"></div>
+      <button onclick="addAnn()" class="btn btn-primary btn-sm">📢 Publish</button>
+    </div>
+    ${S.announcements.map(a=>`<div class="card" style="padding:13px 15px;margin-bottom:10px;display:flex;gap:12px;align-items:center;opacity:${a.active?1:.5};border-color:${a.active?'rgba(255,156,0,.28)':'var(--b1)'}">
+      <div style="flex:1;font-size:12px;color:var(--text);line-height:1.6">${a.text}</div>
+      <div style="display:flex;gap:7px;flex-shrink:0">
+        <button onclick="S.announcements.find(x=>x.id==='${a.id}').active=!S.announcements.find(x=>x.id==='${a.id}').active;renderOwnerTab('ann')" style="background:${a.active?'var(--surf)':'var(--tealD)'};border:1px solid ${a.active?'var(--b2)':'rgba(0,212,168,.32)'};border-radius:8px;padding:6px 10px;color:${a.active?'var(--muted)':'var(--teal)'};font-size:10px;cursor:pointer">${a.active?'Hide':'Show'}</button>
+        <button onclick="S.announcements=S.announcements.filter(x=>x.id!=='${a.id}');renderOwnerTab('ann')" class="btn btn-danger btn-sm">✕</button>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+function addAnn(){const t=(document.getElementById('ann-txt')||{}).value?.trim();const e=document.getElementById('ann-err');if(!t){e.textContent='Write something first.';e.style.display='block';return;}S.announcements.unshift({id:'a'+Date.now(),text:t,active:true});renderOwnerTab('ann');}
+
+/* ── REVIEWS ── */
+function renderReviews(){
+  const avg=S.ratings.length?(S.ratings.reduce((s,r)=>s+r.stars,0)/S.ratings.length).toFixed(1):null;
+  return`<div class="fu">
+    <div style="font-family:var(--inst);font-size:28px;color:var(--text);margin-bottom:16px">Guest Reviews</div>
+    ${avg?`<div class="card" style="padding:20px;text-align:center;margin-bottom:20px;border-color:rgba(245,198,66,.28)">
+      <div style="font-family:var(--inst);font-size:52px;color:var(--gold)">${avg}</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:4px">${S.ratings.length} review${S.ratings.length!==1?'s':''}</div>
+      <div style="display:flex;justify-content:center;gap:4px;margin-top:8px">${[1,2,3,4,5].map(s=>`<span style="font-size:20px;opacity:${s<=Math.round(avg)?1:.22}">⭐</span>`).join('')}</div>
+    </div>`:''}
+    ${!S.ratings.length?`<div class="card" style="padding:28px;text-align:center"><div style="font-size:10px;color:var(--dim)">No reviews yet. They'll appear here after customers rate.</div></div>`:''}
+    ${S.ratings.map(r=>`<div class="card" style="padding:14px 16px;margin-bottom:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <div style="display:flex;gap:6px"><span class="tag" style="background:var(--tealD);color:var(--teal)">Table ${r.table}</span><span style="font-size:9px;color:var(--muted)">${r.time}</span></div>
+        <span style="font-size:14px">${'⭐'.repeat(r.stars)}</span>
+      </div>
+      ${r.comment?`<div style="font-size:11px;color:var(--cream);line-height:1.7;font-style:italic">"${r.comment}"</div>`:''}
+    </div>`).join('')}
+  </div>`;
+}
+
+/* ══════════════════════════ SHEET MODAL ══════════════════════════ */
+const AVATARS=['👨‍🍳','👩‍🍳','🧑‍🍳','👨‍💼','👩‍💼','🧑‍💼','👨‍🔧','👩‍🔧','🧑‍🔧','👲','👳','🧕'];
+const ROLES=['Chef','Waiter','Manager','Cashier','Helper','Bartender'];
+const EMOJIS_MENU=['🍛','🥩','🍜','🥗','🍚','🥘','🫕','🍲','🫓','🧀','🍮','🥭','🍵','🥤','🍋','🧆','🥞','🦞','🍣','🌮'];
+const EMOJIS_SP=['⭐','🏆','💎','🌟','🔥','🎯','🥩','🦞','🍣','🥗','🍜','🫕'];
+
+let _sEmoji='🍛',_sCat='Mains',_sSpice=0,_sAvatar='👨‍🍳',_sRole='Waiter';
+
+function openSheet(mode,id){
+  S.editSheetMode=mode;S.editSheetId=id||null;
+  const acc=id?S.accounts.find(a=>a.id===id):null;
+  const t=document.getElementById('sheet-title');
+  const b=document.getElementById('sheet-body');
+  if(mode==='add-menu'||mode==='add-special'){
+    _sEmoji=mode==='add-menu'?'🍛':'⭐';
+    const emojis=mode==='add-menu'?EMOJIS_MENU:EMOJIS_SP;
+    t.textContent=mode==='add-menu'?'Add Menu Item':"Add Today's Special";
+    b.innerHTML=`
+      <div style="margin-bottom:12px"><div class="field-label">Icon</div><div style="display:flex;flex-wrap:wrap;gap:7px" id="epick">${emojis.map(e=>`<button onclick="pickE('${e}')" id="ep-${e}" style="width:36px;height:36px;font-size:18px;border-radius:9px;background:var(--surf);border:1px solid var(--b1);cursor:pointer">${e}</button>`).join('')}</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:2px">
+        <div><label class="field-label">Name *</label><input id="sh-name" class="field-input" placeholder="Dish name"/></div>
+        <div><label class="field-label">Price ₹ *</label><input id="sh-price" class="field-input" type="number" placeholder="0"/></div>
+      </div>
+      <div style="margin-bottom:12px"><label class="field-label">Description</label><input id="sh-desc" class="field-input" placeholder="Short description"/></div>
+      ${mode==='add-menu'?`
+        <div style="margin-bottom:12px"><div class="field-label">Category</div><div style="display:flex;flex-wrap:wrap;gap:7px" id="cpick">${['Starters','Mains','Breads','Desserts','Drinks'].map(c=>`<button onclick="pickC('${c}')" id="cp-${c}" style="padding:7px 14px;border-radius:20px;background:${'Mains'===c?'var(--saffron)':'var(--surf)'};border:1px solid ${'Mains'===c?'var(--saffron)':'var(--b2)'};color:${'Mains'===c?'#1a1000':'var(--muted)'};font-size:10px;cursor:pointer;text-transform:uppercase">${c}</button>`).join('')}</div></div>
+        <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="sh-veg" checked style="accent-color:var(--teal);width:15px;height:15px"/><span style="font-size:11px;color:var(--text)">Veg</span></label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="sh-pop" style="accent-color:var(--saffron);width:15px;height:15px"/><span style="font-size:11px;color:var(--text)">Popular</span></label>
+          <div style="display:flex;align-items:center;gap:6px"><span style="font-size:11px;color:var(--text)">Spice:</span>${[0,1,2,3].map(s=>`<button onclick="pickSp(${s})" id="spk-${s}" style="padding:4px 8px;border-radius:7px;background:${s===0?'var(--roseD)':'var(--surf)'};border:1px solid ${s===0?'var(--rose)':'var(--b2)'};color:${s===0?'var(--rose)':'var(--muted)'};font-size:10px;cursor:pointer">${s===0?'None':SPICY[s]}</button>`).join('')}</div>
+        </div>`:''}
+      <div id="sh-err" style="font-size:10px;color:var(--rose);margin-bottom:10px;display:none;padding:7px 10px;background:var(--roseD);border-radius:8px"></div>
+      <button onclick="saveSheetItem()" class="btn btn-primary btn-full" style="border-radius:12px">${mode==='add-menu'?'Add to Menu':'Add Special'}</button>`;
+    _sCat='Mains';_sSpice=0;pickE(_sEmoji);
+  }
+  else if(mode==='add-staff'||mode==='edit-staff'){
+    _sAvatar=acc?.avatar||'👨‍🍳';_sRole=acc?.subrole||'Waiter';
+    t.textContent=mode==='add-staff'?'Add Staff Member':'Edit Staff';
+    b.innerHTML=`
+      <div style="margin-bottom:14px"><div class="field-label">Avatar</div><div style="display:flex;flex-wrap:wrap;gap:7px" id="avpick">${AVATARS.map(av=>`<button onclick="pickAv('${av}')" id="av-${av.codePointAt(0)}" style="width:38px;height:38px;font-size:22px;border-radius:11px;background:${_sAvatar===av?'var(--saffronD)':'var(--surf)'};border:1px solid ${_sAvatar===av?'var(--saffron)':'var(--b1)'};cursor:pointer">${av}</button>`).join('')}</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label class="field-label">Full Name *</label><input id="sh-sname" class="field-input" value="${acc?.name||''}" placeholder="Staff name"/></div>
+        <div><label class="field-label">Phone</label><input id="sh-sphone" class="field-input" value="${acc?.phone||''}" placeholder="98765 43210" type="tel"/></div>
+      </div>
+      <div style="margin-bottom:12px">
+        <label class="field-label">Password ${mode==='edit-staff'?'(leave blank to keep)':' *'}</label>
+        <div style="position:relative">
+          <input type="password" id="sh-spass" class="field-input" placeholder="${mode==='edit-staff'?'Leave blank to keep current':'Min 4 characters'}"/>
+          <button onclick="const i=document.getElementById('sh-spass');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'👁':'🙈'" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:15px;color:var(--muted)">👁</button>
+        </div>
+      </div>
+      <div style="margin-bottom:14px"><div class="field-label">Role</div><div style="display:flex;flex-wrap:wrap;gap:7px" id="rlpick">${ROLES.map(r=>`<button onclick="pickRl('${r}')" id="rl-${r}" style="padding:7px 14px;border-radius:20px;background:${_sRole===r?'var(--teal)':'var(--surf)'};border:1px solid ${_sRole===r?'var(--teal)':'var(--b2)'};color:${_sRole===r?'#000':'var(--muted)'};font-size:10px;cursor:pointer;text-transform:uppercase">${r}</button>`).join('')}</div></div>
+      <div id="sh-serr" style="font-size:10px;color:var(--rose);margin-bottom:10px;display:none;padding:7px 10px;background:var(--roseD);border-radius:8px"></div>
+      <button onclick="saveSheetStaff()" class="btn btn-primary btn-full" style="border-radius:12px">${mode==='add-staff'?'Add Staff Member':'Save Changes'}</button>`;
+    pickAv(_sAvatar);pickRl(_sRole);
+  }
+  document.getElementById('sheet-modal').style.display='block';
+}
+function closeSheet(){document.getElementById('sheet-modal').style.display='none';}
+function pickE(e){_sEmoji=e;document.querySelectorAll('[id^="ep-"]').forEach(b=>{b.style.background='var(--surf)';b.style.borderColor='var(--b1)';});const el=document.getElementById('ep-'+e);if(el){el.style.background='var(--saffronD)';el.style.borderColor='var(--saffron)';}}
+function pickC(c){_sCat=c;document.querySelectorAll('[id^="cp-"]').forEach(b=>{b.style.background='var(--surf)';b.style.color='var(--muted)';b.style.borderColor='var(--b2)';});const el=document.getElementById('cp-'+c);if(el){el.style.background='var(--saffron)';el.style.color='#1a1000';el.style.borderColor='var(--saffron)';}}
+function pickSp(s){_sSpice=s;document.querySelectorAll('[id^="spk-"]').forEach(b=>{b.style.background='var(--surf)';b.style.color='var(--muted)';b.style.borderColor='var(--b2)';});const el=document.getElementById('spk-'+s);if(el){el.style.background='var(--roseD)';el.style.color='var(--rose)';el.style.borderColor='var(--rose)';}}
+function pickAv(av){_sAvatar=av;document.querySelectorAll('[id^="av-"]').forEach(b=>{b.style.background='var(--surf)';b.style.borderColor='var(--b1)';});const el=document.getElementById('av-'+av.codePointAt(0));if(el){el.style.background='var(--saffronD)';el.style.borderColor='var(--saffron)';}}
+function pickRl(r){_sRole=r;document.querySelectorAll('[id^="rl-"]').forEach(b=>{b.style.background='var(--surf)';b.style.color='var(--muted)';b.style.borderColor='var(--b2)';});const el=document.getElementById('rl-'+r);if(el){el.style.background='var(--teal)';el.style.color='#000';el.style.borderColor='var(--teal)';}}
+function saveSheetItem(){
+  const nm=(document.getElementById('sh-name')||{}).value?.trim();
+  const pr=parseFloat(document.getElementById('sh-price')?.value);
+  const e=document.getElementById('sh-err');
+  if(!nm||!pr){e.textContent='Name and price are required.';e.style.display='block';return;}
+  const mode=S.editSheetMode;
+  if(mode==='add-menu'){
+    S.menu.push({id:++S.oid,name:nm,desc:document.getElementById('sh-desc')?.value||'',price:pr,emoji:_sEmoji,cat:_sCat,avail:true,veg:document.getElementById('sh-veg')?.checked,spicy:_sSpice,popular:document.getElementById('sh-pop')?.checked});
+    closeSheet();renderOwnerTab('menu');
+  }else{
+    S.specials.push({id:'sp'+Date.now(),name:nm,desc:document.getElementById('sh-desc')?.value||'',price:pr,emoji:_sEmoji,avail:true});
+    closeSheet();renderOwnerTab('specials');
+  }
+}
+function saveSheetStaff(){
+  const nm=(document.getElementById('sh-sname')||{}).value?.trim();
+  const pw=(document.getElementById('sh-spass')||{}).value||'';
+  const e=document.getElementById('sh-serr');
+  if(!nm){e.textContent='Name is required.';e.style.display='block';return;}
+  if(pw&&pw.length<4){e.textContent='Password must be at least 4 characters.';e.style.display='block';return;}
+  if(S.editSheetMode==='edit-staff'){
+    const acc=S.accounts.find(a=>a.id===S.editSheetId);
+    if(acc){acc.name=nm;acc.phone=document.getElementById('sh-sphone')?.value||'';acc.subrole=_sRole;acc.avatar=_sAvatar;if(pw)acc.password=pw;}
+  }else{
+    if(!pw){e.textContent='Password is required for new staff.';e.style.display='block';return;}
+    S.accounts.push({id:'s'+Date.now(),name:nm,role:'staff',subrole:_sRole,password:pw,avatar:_sAvatar,phone:document.getElementById('sh-sphone')?.value||'',joined:new Date().toLocaleDateString('en-IN',{month:'short',year:'numeric'}),active:true});
+  }
+  closeSheet();renderOwnerTab('staff');
+}
+
+/* ══════════════════════════ STAFF ══════════════════════════ */
+function renderStaff(){
+  if(!S.user)return;
+  document.getElementById('staff-avatar').textContent=S.user.avatar;
+  const cl=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('staff-info').textContent=`${S.user.name} · ${cl}`;
+  const active=S.orders.filter(o=>['new','preparing','ready'].includes(o.status)).length;
+  const ab=document.getElementById('staff-active-badge'),ac=document.getElementById('staff-active-count');
+  if(active>0){ab.style.display='block';ac.textContent=`${active} active`;}else ab.style.display='none';
+  S._orderFilter='active';
+  document.getElementById('staff-content').innerHTML=renderOrders(false);
+}
+
+/* ══════════════════════════ INIT ══════════════════════════ */
+window.addEventListener('load',()=>{
+  applyConfig();
+  const r=(location.hash||'#home').replace('#','');
+  routeTo(r||'home');
+  renderHome();renderOrbit();
+});
+</script>
+</body>
+</html>
